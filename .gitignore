@@ -17,3 +17,9 @@ venv/
 # IDE
 .vscode/
 .idea/
+.reference/
+reports/
+.coverage
+htmlcov/
+node_modules/
+dist/
