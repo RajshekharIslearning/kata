@@ -22,7 +22,8 @@ def build_alembic_config(test_database_url: str) -> Config:
     if not ini_path.exists():
         raise FileNotFoundError(f"Missing Alembic config: {ini_path}")
     cfg = Config(str(ini_path))
-    cfg.set_main_option("sqlalchemy.url", validated_url)
+    # Escape '%' for ConfigParser BasicInterpolation (e.g. URL-encoded passwords).
+    cfg.set_main_option("sqlalchemy.url", validated_url.replace("%", "%%"))
     return cfg
 
 
