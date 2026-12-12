@@ -1,6 +1,6 @@
 """Integration tests for GET /api/bookings/me (TC-BOOK-015..019)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -105,39 +105,39 @@ def test_my_bookings_returns_only_callers_sorted_newest_first(
 
     Covers: FR-BOOK-005, TC-BOOK-015.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     alice = _create_user(db_session, email="alice@example.com")
     bob = _create_user(db_session, email="bob@example.com")
     event = _create_event(
         db_session,
         event_code="MY-101",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
     )
 
     oldest = _create_booking(
         db_session,
         user_id=alice.id,
         event_id=event.id,
-        booked_at=datetime(2030, 1, 1, 8, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 8, 0, 0, tzinfo=UTC),
     )
     same_ts_first = _create_booking(
         db_session,
         user_id=alice.id,
         event_id=event.id,
-        booked_at=datetime(2030, 1, 1, 10, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 10, 0, 0, tzinfo=UTC),
     )
     same_ts_second = _create_booking(
         db_session,
         user_id=alice.id,
         event_id=event.id,
-        booked_at=datetime(2030, 1, 1, 10, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 10, 0, 0, tzinfo=UTC),
     )
     _create_booking(
         db_session,
         user_id=bob.id,
         event_id=event.id,
-        booked_at=datetime(2030, 1, 1, 11, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 11, 0, 0, tzinfo=UTC),
     )
 
     response = client.get(
@@ -159,7 +159,7 @@ def test_my_bookings_empty_and_unauthenticated(db_session: Session) -> None:
 
     Covers: FR-BOOK-005, TC-BOOK-016, TC-BOOK-018.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session, email="empty@example.com")
 
@@ -179,7 +179,7 @@ def test_my_bookings_includes_cancelled_and_computes_can_cancel(
 
     Covers: FR-BOOK-005, TC-BOOK-017, SRS §16.2.
     """
-    now = datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC)
     clock = FixedClock(now)
     client = _make_client(db_session, clock)
     user = _create_user(db_session, email="flags@example.com")
@@ -187,7 +187,7 @@ def test_my_bookings_includes_cancelled_and_computes_can_cancel(
     upcoming = _create_event(
         db_session,
         event_code="UP-1",
-        starts_at=datetime(2030, 1, 2, 12, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 2, 12, 0, 0, tzinfo=UTC),
     )
     started = _create_event(
         db_session,
@@ -199,21 +199,21 @@ def test_my_bookings_includes_cancelled_and_computes_can_cancel(
         db_session,
         user_id=user.id,
         event_id=upcoming.id,
-        booked_at=datetime(2030, 1, 1, 10, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 10, 0, 0, tzinfo=UTC),
         status="confirmed",
     )
     b_cancelled = _create_booking(
         db_session,
         user_id=user.id,
         event_id=upcoming.id,
-        booked_at=datetime(2030, 1, 1, 11, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 11, 0, 0, tzinfo=UTC),
         status="cancelled",
     )
     b_started = _create_booking(
         db_session,
         user_id=user.id,
         event_id=started.id,
-        booked_at=datetime(2030, 1, 1, 11, 30, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 11, 30, 0, tzinfo=UTC),
         status="confirmed",
     )
 
@@ -231,33 +231,33 @@ def test_my_bookings_pagination_and_bounds_validation(db_session: Session) -> No
 
     Covers: FR-BOOK-005, TC-BOOK-019, SRS §16.1.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session, email="page@example.com")
     headers = _auth_headers(user, clock)
     event = _create_event(
         db_session,
         event_code="PG-1",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
     )
 
     b1 = _create_booking(
         db_session,
         user_id=user.id,
         event_id=event.id,
-        booked_at=datetime(2030, 1, 1, 1, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 1, 0, 0, tzinfo=UTC),
     )
     _create_booking(
         db_session,
         user_id=user.id,
         event_id=event.id,
-        booked_at=datetime(2030, 1, 1, 2, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 2, 0, 0, tzinfo=UTC),
     )
     _create_booking(
         db_session,
         user_id=user.id,
         event_id=event.id,
-        booked_at=datetime(2030, 1, 1, 3, 0, 0, tzinfo=timezone.utc),
+        booked_at=datetime(2030, 1, 1, 3, 0, 0, tzinfo=UTC),
     )
 
     page2 = client.get("/api/bookings/me?page=2&page_size=2", headers=headers)

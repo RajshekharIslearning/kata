@@ -1,3 +1,7 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff.lint]
+# FastAPI uses Depends(), Query(), and Header() in parameter defaults by design.
+ignore = ["B008"]

@@ -1,6 +1,6 @@
 """Integration tests for admin event deletion (TC-EVENT-033..037)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -46,7 +46,7 @@ def _create_event(db_session: Session, *, event_code: str = "DEL-101") -> Event:
         name="Deletable Event",
         venue="Test Venue",
         category="other",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("100.00"),
         capacity=50,
         seats_available=50,
@@ -62,7 +62,7 @@ def _create_booking(
 ) -> Booking:
     """Insert a confirmed or cancelled booking directly into PostgreSQL."""
     cancelled_at = (
-        datetime(2030, 1, 1, 1, 0, 0, tzinfo=timezone.utc)
+        datetime(2030, 1, 1, 1, 0, 0, tzinfo=UTC)
         if status == "cancelled"
         else None
     )
@@ -99,7 +99,7 @@ def test_delete_event_without_bookings_returns_204_and_removes_row(
 
     Covers: FR-EVENT-006, TC-EVENT-033, SRS §16.4 #7.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     event = _create_event(db_session)
@@ -123,7 +123,7 @@ def test_delete_event_with_confirmed_booking_returns_409_event_has_bookings(
 
     Covers: FR-EVENT-006, BR-EVT-08, TC-EVENT-034.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     buyer = _create_user(db_session, email="buyer@example.com", role="user")
@@ -154,7 +154,7 @@ def test_delete_event_with_only_cancelled_booking_returns_409_event_has_bookings
 
     Covers: FR-EVENT-006, BR-EVT-08, TC-EVENT-035.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     buyer = _create_user(db_session, email="buyer@example.com", role="user")
@@ -183,7 +183,7 @@ def test_delete_unknown_event_and_unauthorized_requests(
 
     Covers: FR-EVENT-006, FR-ADMIN-002, TC-EVENT-036.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     regular_user = _create_user(db_session, email="user@example.com", role="user")
@@ -213,7 +213,7 @@ def test_delete_event_non_integer_id_returns_422(db_session: Session) -> None:
 
     Covers: FR-EVENT-006, TC-EVENT-037.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
 

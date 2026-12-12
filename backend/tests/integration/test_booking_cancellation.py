@@ -1,6 +1,6 @@
 """Integration tests for booking cancellation core (TC-CANCEL-001..004, 007, 008, 010, 011)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -54,7 +54,7 @@ def _create_event(
         name="Cancellable Event",
         venue="Main Hall",
         category="concert",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("100.00"),
         capacity=capacity,
         seats_available=seats_available,
@@ -83,7 +83,7 @@ def test_owner_cancels_booking_restores_seats_and_persists_history(
 
     Covers: FR-BOOK-006, FR-BOOK-007, INV-1, TC-CANCEL-001, TC-CANCEL-008, SRS §12.5.4.
     """
-    now = datetime(2030, 1, 1, 10, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 10, 0, 0, tzinfo=UTC)
     clock = FixedClock(now)
     client = _make_client(db_session, clock)
     owner = _create_user(db_session, email="owner@example.com")
@@ -123,7 +123,7 @@ def test_cancel_other_users_unknown_or_unauthenticated_booking(
 
     Covers: FR-BOOK-006, TC-CANCEL-002, TC-CANCEL-003, TC-CANCEL-007.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     owner = _create_user(db_session, email="owner@example.com")
     other = _create_user(db_session, email="other@example.com")
@@ -171,7 +171,7 @@ def test_double_cancel_returns_409_and_restores_seats_once(
 
     Covers: FR-BOOK-006, FR-BOOK-007, TC-CANCEL-004.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     owner = _create_user(db_session, email="twice@example.com")
     headers = _auth_headers(owner, clock)
@@ -200,7 +200,7 @@ def test_cancel_then_rebook_by_same_and_another_user_maintains_invariant(
 
     Covers: FR-BOOK-006, FR-BOOK-007, INV-2, TC-CANCEL-010, TC-CANCEL-011.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     alice = _create_user(db_session, email="alice@example.com")
     bob = _create_user(db_session, email="bob@example.com")

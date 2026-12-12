@@ -1,6 +1,6 @@
 """Unit tests for JWT creation/decoding and login dummy-hash verification."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy.orm import Session
@@ -16,7 +16,7 @@ def test_jwt_create_and_decode_round_trip() -> None:
     from app.core.security import create_access_token, decode_access_token
 
     secret = "a" * 32
-    now = datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC)
 
     token = create_access_token(
         subject="42",
@@ -38,7 +38,7 @@ def test_jwt_decode_rejects_wrong_secret() -> None:
     """
     from app.core.security import create_access_token, decode_access_token
 
-    now = datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC)
     token = create_access_token(
         subject="42",
         secret="a" * 32,
@@ -58,7 +58,7 @@ def test_jwt_decode_rejects_expired_token_at_boundary() -> None:
     from app.core.security import create_access_token, decode_access_token
 
     secret = "a" * 32
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     token = create_access_token(
         subject="42",
         secret=secret,

@@ -1,6 +1,6 @@
 """Unit tests for injectable UTC clock implementations."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -13,12 +13,12 @@ def test_system_clock_returns_utc_datetime() -> None:
     from app.core.clock import Clock, SystemClock
 
     clock = SystemClock()
-    before = datetime.now(timezone.utc)
+    before = datetime.now(UTC)
     current = clock.now()
-    after = datetime.now(timezone.utc)
+    after = datetime.now(UTC)
 
     assert isinstance(clock, Clock)
-    assert current.tzinfo == timezone.utc
+    assert current.tzinfo == UTC
     assert before <= current <= after
 
 
@@ -32,10 +32,10 @@ def test_fixed_clock_default_and_advance() -> None:
     clock = FixedClock()
 
     assert isinstance(clock, Clock)
-    assert clock.now() == datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+    assert clock.now() == datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC)
 
     clock.advance(timedelta(minutes=30))
-    assert clock.now() == datetime(2030, 1, 1, 0, 30, 0, tzinfo=timezone.utc)
+    assert clock.now() == datetime(2030, 1, 1, 0, 30, 0, tzinfo=UTC)
 
 
 def test_fixed_clock_normalizes_offset_to_utc() -> None:
@@ -50,8 +50,8 @@ def test_fixed_clock_normalizes_offset_to_utc() -> None:
     clock = FixedClock(dt_ist)
 
     now = clock.now()
-    assert now.tzinfo == timezone.utc
-    assert now == datetime(2027, 3, 14, 9, 30, 0, tzinfo=timezone.utc)
+    assert now.tzinfo == UTC
+    assert now == datetime(2027, 3, 14, 9, 30, 0, tzinfo=UTC)
 
 
 def test_fixed_clock_rejects_naive_datetime() -> None:

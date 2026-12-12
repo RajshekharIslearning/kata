@@ -1,7 +1,7 @@
 """Integration tests for CORS configuration from CORS_ALLOWED_ORIGINS (TC-SEC-003)."""
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 from app.main import create_app
 

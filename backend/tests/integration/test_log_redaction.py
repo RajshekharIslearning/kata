@@ -1,11 +1,11 @@
 """Integration tests verifying passwords and JWTs never appear in logs (TC-SEC-007)."""
 
-from datetime import datetime, timezone
 import logging
+from datetime import UTC, datetime
 
+import pytest
 from fastapi import Depends
 from fastapi.testclient import TestClient
-import pytest
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import current_user
@@ -40,7 +40,7 @@ def test_passwords_and_jwts_never_appear_in_application_logs(
 
     Covers: TC-SEC-007, SEC-06, SEC-07, SRS §17.1.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock, raise_server_exceptions=False)
     raw_password = "SuperSecretLogTestPass123"
     wrong_password = "WrongSecretLogTestPass999"

@@ -1,7 +1,7 @@
 """Integration tests verifying generated OpenAPI schema and examples (Step 9d)."""
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 
 from app.main import create_app
 

@@ -51,7 +51,7 @@ class _EventFieldsBase(BaseModel):
         """Require a finite non-negative Decimal <= 1,000,000 with <= 2 decimal places."""
         if not value.is_finite():
             raise ValueError("ticket_price must be a finite number.")
-        if value < Decimal("0") or value > Decimal("1000000"):
+        if value < Decimal(0) or value > Decimal(1000000):
             raise ValueError("ticket_price must be between 0.00 and 1000000.00.")
         exponent = value.as_tuple().exponent
         if isinstance(exponent, int) and exponent < -2:

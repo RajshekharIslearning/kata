@@ -1,6 +1,6 @@
 """PostgreSQL constraint tests proving schema enforcement (TC-DB-001..007)."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -43,7 +43,7 @@ def _insert_event(
         name="Tech Conf",
         venue="Main Hall",
         category="conference",
-        starts_at=datetime(2030, 5, 1, 10, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 5, 1, 10, 0, tzinfo=UTC),
         ticket_price=ticket_price,
         capacity=capacity,
         seats_available=seats_available,
@@ -240,7 +240,7 @@ def test_booking_cancelled_at_status_consistency_enforced(db_session: Session) -
     """
     user = _insert_user(db_session)
     event = _insert_event(db_session)
-    now = datetime(2030, 1, 1, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 12, 0, tzinfo=UTC)
 
     db_session.add(
         Booking(

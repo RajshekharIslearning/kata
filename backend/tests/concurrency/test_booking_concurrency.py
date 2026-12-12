@@ -1,14 +1,13 @@
 """Concurrency tests for booking, add-seats, and delete races (TC-CONC-001..004, 007..009)."""
 
 import asyncio
+import threading
 from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
-import threading
 
 import httpx
-import pytest
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -65,7 +64,7 @@ def _seed_users_and_event(
         name="Concurrency Event",
         venue="Main Hall",
         category="conference",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("100.00"),
         capacity=capacity,
         seats_available=capacity if seats_available is None else seats_available,
@@ -85,7 +84,7 @@ def test_concurrent_7_vs_5_on_10_seats_never_oversells(
 
     Covers: FR-BOOK-008, NFR-INT-01, INV-1, INV-2, TC-CONC-001.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     engine = create_engine(test_database_url, pool_size=5, max_overflow=5)
     session_factory = sessionmaker(bind=engine, expire_on_commit=False)
     try:
@@ -101,14 +100,20 @@ def test_concurrent_7_vs_5_on_10_seats_never_oversells(
 
             barrier = threading.Barrier(2)
 
-            def _worker(user_id: int, tickets: int) -> str:
+            def _worker(
+                user_id: int,
+                tickets: int,
+                *,
+                sync_barrier: threading.Barrier = barrier,
+                target_event_id: int = event.id,
+            ) -> str:
                 with session_factory() as worker_session:
-                    barrier.wait(timeout=5)
+                    sync_barrier.wait(timeout=5)
                     try:
                         book_event_tickets(
                             worker_session,
                             user_id=user_id,
-                            event_id=event.id,
+                            event_id=target_event_id,
                             tickets=tickets,
                             clock=clock,
                         )
@@ -136,7 +141,7 @@ def test_deterministic_interleave_blocks_until_first_commits(
 
     Covers: FR-BOOK-008, NFR-INT-01, SRS §12.5.2, TC-CONC-002.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     users, event = _seed_users_and_event(db_session, user_count=2, capacity=10)
     engine = create_engine(test_database_url, pool_size=4, max_overflow=2)
     session_factory = sessionmaker(bind=engine, expire_on_commit=False)
@@ -188,7 +193,7 @@ def test_40_concurrent_single_ticket_bookings_on_20_seats(
 
     Covers: FR-BOOK-008, NFR-INT-01, INV-1, INV-2, TC-CONC-003.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     users, event = _seed_users_and_event(db_session, user_count=40, capacity=20)
     engine = create_engine(test_database_url, pool_size=40, max_overflow=10)
     session_factory = sessionmaker(bind=engine, expire_on_commit=False)
@@ -229,7 +234,7 @@ def test_concurrent_mixed_quantities_preserve_invariants(
 
     Covers: FR-BOOK-008, INV-1, INV-2, TC-CONC-004.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     quantities = [3, 4, 2, 5, 1, 3, 2, 4]
     users, event = _seed_users_and_event(
         db_session, user_count=len(quantities), capacity=12
@@ -273,7 +278,7 @@ def test_concurrent_add_seats_has_no_lost_updates(
 
     Covers: FR-ADMIN-001, INV-1, INV-2, TC-CONC-007.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     _, event = _seed_users_and_event(
         db_session, user_count=1, capacity=10, seats_available=4
     )
@@ -313,7 +318,7 @@ def test_http_level_concurrent_7_vs_5_via_async_client(
 
     Covers: FR-BOOK-008, INV-2, TC-CONC-008.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     users, event = _seed_users_and_event(db_session, user_count=2, capacity=10)
     engine = create_engine(test_database_url, pool_size=5, max_overflow=5)
     session_factory = sessionmaker(bind=engine, expire_on_commit=False)
@@ -376,7 +381,7 @@ def test_delete_vs_booking_race_leaves_no_orphan(
 
     Covers: FR-EVENT-006, FR-BOOK-008, INV-4, TC-CONC-009.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     users, event = _seed_users_and_event(db_session, user_count=1, capacity=10)
     engine = create_engine(test_database_url, pool_size=4, max_overflow=2)
     session_factory = sessionmaker(bind=engine, expire_on_commit=False)

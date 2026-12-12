@@ -1,8 +1,8 @@
 """Alembic migration environment configured from application settings."""
 
+import sys
 from logging.config import fileConfig
 from pathlib import Path
-import sys
 
 from alembic import context
 from sqlalchemy import create_engine, pool
@@ -11,11 +11,11 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.bookings.models import Booking  # noqa: E402, F401
-from app.core.config import Settings  # noqa: E402
-from app.core.database import Base, validate_test_database_url  # noqa: E402
-from app.events.models import Event  # noqa: E402, F401
-from app.users.models import User  # noqa: E402, F401
+from app.bookings.models import Booking  # noqa: F401
+from app.core.config import Settings
+from app.core.database import Base, validate_test_database_url
+from app.events.models import Event  # noqa: F401
+from app.users.models import User  # noqa: F401
 
 config = context.config
 

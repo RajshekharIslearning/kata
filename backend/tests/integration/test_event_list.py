@@ -1,10 +1,9 @@
 """Integration tests for listing upcoming events (TC-EVENT-012..015)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
-import pytest
 from sqlalchemy.orm import Session
 
 from app.core.clock import FixedClock, get_clock
@@ -81,29 +80,29 @@ def test_list_events_returns_only_upcoming_ordered_by_starts_at_then_id(
 
     Covers: FR-EVENT-003, BR-EVT-10, TC-EVENT-012, SRS §16.4 #4.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
 
     _create_event(
         db_session,
         event_code="PAST-1",
-        starts_at=datetime(2030, 1, 1, 11, 59, 59, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 11, 59, 59, tzinfo=UTC),
     )
     later = _create_event(
         db_session,
         event_code="LATER-1",
-        starts_at=datetime(2030, 1, 3, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 3, 10, 0, 0, tzinfo=UTC),
     )
     same_time_first = _create_event(
         db_session,
         event_code="SOON-A",
-        starts_at=datetime(2030, 1, 2, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 2, 10, 0, 0, tzinfo=UTC),
     )
     same_time_second = _create_event(
         db_session,
         event_code="SOON-B",
-        starts_at=datetime(2030, 1, 2, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 2, 10, 0, 0, tzinfo=UTC),
     )
 
     unauth = client.get("/api/events")
@@ -131,7 +130,7 @@ def test_list_events_excludes_event_starting_at_exact_now(
 
     Covers: FR-EVENT-003, BR-EVT-10, TC-EVENT-013.
     """
-    now = datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC)
     clock = FixedClock(now)
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
@@ -140,7 +139,7 @@ def test_list_events_excludes_event_starting_at_exact_now(
     upcoming = _create_event(
         db_session,
         event_code="ONE-SEC-LATER",
-        starts_at=datetime(2030, 1, 1, 12, 0, 1, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 12, 0, 1, tzinfo=UTC),
     )
 
     response = client.get("/api/events", headers=_auth_headers(user, clock))
@@ -157,7 +156,7 @@ def test_list_events_pagination_defaults_slicing_and_validation(
 
     Covers: FR-EVENT-003, TC-EVENT-014, SRS §16.1.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     headers = _auth_headers(user, clock)
@@ -165,17 +164,17 @@ def test_list_events_pagination_defaults_slicing_and_validation(
     e1 = _create_event(
         db_session,
         event_code="EVT-001",
-        starts_at=datetime(2030, 1, 2, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 2, 10, 0, 0, tzinfo=UTC),
     )
     e2 = _create_event(
         db_session,
         event_code="EVT-002",
-        starts_at=datetime(2030, 1, 3, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 3, 10, 0, 0, tzinfo=UTC),
     )
     e3 = _create_event(
         db_session,
         event_code="EVT-003",
-        starts_at=datetime(2030, 1, 4, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 4, 10, 0, 0, tzinfo=UTC),
     )
 
     page2 = client.get("/api/events?page=2&page_size=2", headers=headers)
@@ -205,14 +204,14 @@ def test_list_events_includes_sold_out_upcoming_event(db_session: Session) -> No
 
     Covers: FR-EVENT-003, TC-EVENT-015.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
 
     sold_out = _create_event(
         db_session,
         event_code="SOLD-OUT-1",
-        starts_at=datetime(2030, 2, 1, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 2, 1, 10, 0, 0, tzinfo=UTC),
         capacity=50,
         seats_available=0,
     )

@@ -1,10 +1,10 @@
 """Integration tests for POST /api/auth/login (FR-AUTH-002, TC-AUTH-007..009)."""
 
 from collections.abc import Generator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.clock import FixedClock, get_clock
@@ -16,7 +16,7 @@ from app.main import create_app
 @pytest.fixture()
 def fixed_clock() -> FixedClock:
     """Provide a deterministic UTC clock for login token expiry checks."""
-    return FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    return FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
 
 
 @pytest.fixture()

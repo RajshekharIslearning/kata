@@ -1,9 +1,9 @@
 """Injectable UTC clock protocol and implementations."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Protocol, runtime_checkable
 
-DEFAULT_FIXED_TIME = datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+DEFAULT_FIXED_TIME = datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC)
 
 
 @runtime_checkable
@@ -20,7 +20,7 @@ class SystemClock:
 
     def now(self) -> datetime:
         """Return the current system time in UTC."""
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
 
 class FixedClock:
@@ -34,7 +34,7 @@ class FixedClock:
             raise ValueError(
                 "Naive datetimes are not supported; provide a timezone-aware datetime."
             )
-        self._current = initial.astimezone(timezone.utc)
+        self._current = initial.astimezone(UTC)
 
     def now(self) -> datetime:
         """Return the clock's current UTC datetime."""

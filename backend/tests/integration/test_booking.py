@@ -1,6 +1,6 @@
 """Integration tests for booking happy path and price snapshot (TC-BOOK-001..003, 012, 014, TC-ADMIN-005)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -48,7 +48,7 @@ def _create_event(
     ticket_price: Decimal = Decimal("500.00"),
     capacity: int = 50,
     seats_available: int = 50,
-    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
 ) -> Event:
     """Insert an event directly into PostgreSQL for booking tests."""
     event = Event(
@@ -85,7 +85,7 @@ def test_user_books_valid_quantity_returns_201_and_reduces_seats(
 
     Covers: FR-BOOK-001, FR-BOOK-004, BR-BOOK-05, TC-BOOK-001, TC-BOOK-012, SRS §16.2.
     """
-    now = datetime(2030, 1, 1, 9, 30, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 9, 30, 0, tzinfo=UTC)
     clock = FixedClock(now)
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
@@ -145,7 +145,7 @@ def test_booking_computes_exact_decimal_total(db_session: Session) -> None:
 
     Covers: FR-BOOK-004, BR-BOOK-06, TC-BOOK-002.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     event = _create_event(db_session, ticket_price=Decimal("19.99"))
@@ -169,7 +169,7 @@ def test_booking_snapshots_price_when_event_price_changes_later(
 
     Covers: FR-BOOK-004, BR-BOOK-06, TC-BOOK-003.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     user = _create_user(db_session, email="user@example.com", role="user")
@@ -220,7 +220,7 @@ def test_admin_can_book_and_newly_added_seats_are_bookable(
 
     Covers: FR-BOOK-001, FR-ADMIN-001, INV-2, TC-BOOK-014, TC-ADMIN-005.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     headers = _auth_headers(admin, clock)

@@ -1,6 +1,6 @@
 """Integration tests for admin event updates (TC-EVENT-026..032)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -43,7 +43,7 @@ def _create_event(
     db_session: Session,
     *,
     event_code: str = "TECH-101",
-    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
     ticket_price: Decimal = Decimal("500.00"),
     capacity: int = 100,
     seats_available: int = 75,
@@ -97,7 +97,7 @@ def test_admin_updates_event_returns_200_and_preserves_inventory(
 
     Covers: FR-EVENT-005, BR-EVT-09, TC-EVENT-026, SRS §16.4 #6.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     event = _create_event(db_session, capacity=100, seats_available=75)
@@ -116,7 +116,7 @@ def test_admin_updates_event_returns_200_and_preserves_inventory(
     assert body["venue"] == "New Convention Centre"
     assert body["category"] == "sports"
     assert datetime.fromisoformat(body["starts_at"]) == datetime(
-        2030, 7, 20, 14, 0, 0, tzinfo=timezone.utc
+        2030, 7, 20, 14, 0, 0, tzinfo=UTC
     )
     assert Decimal(str(body["ticket_price"])) == Decimal("750.00")
     assert body["capacity"] == 100
@@ -137,7 +137,7 @@ def test_update_event_to_other_code_returns_409_and_own_code_returns_200(
 
     Covers: FR-EVENT-002, FR-EVENT-005, BR-EVT-01, TC-EVENT-027.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     headers = _auth_headers(admin, clock)
@@ -167,7 +167,7 @@ def test_update_unknown_event_returns_404(db_session: Session) -> None:
 
     Covers: FR-EVENT-005, TC-EVENT-028, SRS §16.4 #6.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
 
@@ -187,7 +187,7 @@ def test_update_event_rejects_capacity_and_seats_available_with_422(
 
     Covers: FR-EVENT-005, BR-EVT-09, TC-EVENT-029.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     headers = _auth_headers(admin, clock)
@@ -217,13 +217,13 @@ def test_update_started_event_returns_409_event_already_started(
 
     Covers: FR-EVENT-005, BR-EVT-07, TC-EVENT-030.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     started = _create_event(
         db_session,
         event_code="PAST-1",
-        starts_at=datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC),
     )
 
     response = client.put(
@@ -242,7 +242,7 @@ def test_update_event_price_does_not_alter_existing_bookings(
 
     Covers: FR-EVENT-005, BR-BOOK-06, TC-EVENT-031.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     buyer = _create_user(db_session, email="buyer@example.com", role="user")
@@ -282,7 +282,7 @@ def test_update_event_rejects_unauthenticated_and_regular_user(
 
     Covers: FR-ADMIN-002, TC-EVENT-032.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     regular_user = _create_user(db_session, email="user@example.com", role="user")
     event = _create_event(db_session)

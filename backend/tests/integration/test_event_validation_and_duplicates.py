@@ -1,10 +1,10 @@
 """Integration tests for event creation validation and duplicate codes (TC-EVENT-003..010)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -84,7 +84,7 @@ def test_duplicate_event_code_returns_409_and_keeps_single_row(
 
     Covers: FR-EVENT-002, BR-EVT-01, TC-EVENT-003.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
     headers = _auth_headers(admin, clock)
@@ -110,7 +110,7 @@ def test_duplicate_event_code_differing_by_case_and_whitespace_returns_409(
 
     Covers: FR-EVENT-002, BR-EVT-01, BR-EVT-02, TC-EVENT-004.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
     headers = _auth_headers(admin, clock)
@@ -141,7 +141,7 @@ def test_invalid_event_code_format_returns_422(
 
     Covers: FR-EVENT-007, BR-EVT-02, TC-EVENT-005.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
 
@@ -172,7 +172,7 @@ def test_missing_required_field_returns_422_with_field_details(
 
     Covers: FR-EVENT-007, BR-EVT-03, TC-EVENT-006.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
 
@@ -192,7 +192,7 @@ def test_blank_name_and_venue_and_unknown_fields_return_422(
 
     Covers: FR-EVENT-001, FR-EVENT-007, BR-EVT-03, TC-EVENT-006.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
     headers = _auth_headers(admin, clock)
@@ -229,7 +229,7 @@ def test_unknown_category_returns_422(db_session: Session) -> None:
 
     Covers: FR-EVENT-007, BR-EVT-04, TC-EVENT-007.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
 
@@ -252,7 +252,7 @@ def test_invalid_ticket_price_returns_422(
 
     Covers: FR-EVENT-007, BR-EVT-05, TC-EVENT-008.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
 
@@ -269,7 +269,7 @@ def test_zero_ticket_price_is_allowed(db_session: Session) -> None:
 
     Covers: FR-EVENT-007, BR-EVT-05, TC-EVENT-008.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
 
@@ -293,7 +293,7 @@ def test_invalid_capacity_returns_422(
 
     Covers: FR-EVENT-007, BR-EVT-05, TC-EVENT-009.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
 
@@ -320,7 +320,7 @@ def test_naive_or_non_future_starts_at_returns_422(
 
     Covers: FR-EVENT-007, BR-EVT-06, TC-EVENT-010.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_admin(db_session)
 

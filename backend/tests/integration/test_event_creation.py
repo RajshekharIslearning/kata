@@ -1,6 +1,6 @@
 """Integration tests for admin event creation (TC-EVENT-001, TC-EVENT-002, TC-EVENT-011)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -71,7 +71,7 @@ def test_admin_creates_event_returns_201_and_persists(db_session: Session) -> No
 
     Covers: FR-EVENT-001, FR-EVENT-007, FR-ADMIN-002, TC-EVENT-001, SRS §16.4 #3.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
 
@@ -100,7 +100,7 @@ def test_admin_creates_event_returns_201_and_persists(db_session: Session) -> No
     assert body["venue"] == "Ahmedabad Convention Centre"
     assert body["category"] == "conference"
     assert datetime.fromisoformat(body["starts_at"]) == datetime(
-        2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc
+        2030, 6, 15, 10, 0, 0, tzinfo=UTC
     )
     assert Decimal(str(body["ticket_price"])) == Decimal("500.00")
     assert body["capacity"] == 100
@@ -123,7 +123,7 @@ def test_create_event_trims_and_uppercases_event_code(db_session: Session) -> No
 
     Covers: FR-EVENT-001, FR-EVENT-007, TC-EVENT-002, BR-EVT-02.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
 
@@ -151,7 +151,7 @@ def test_create_event_rejects_unauthenticated_and_regular_user(
 
     Covers: FR-ADMIN-002, TC-EVENT-011, SRS §16.4 #3.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     regular_user = _create_user(db_session, email="user@example.com", role="user")
 

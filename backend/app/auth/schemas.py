@@ -1,7 +1,7 @@
 """Pydantic schemas for authentication requests and responses."""
 
-from datetime import datetime
 import re
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 

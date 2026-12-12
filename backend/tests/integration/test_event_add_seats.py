@@ -1,10 +1,10 @@
 """Integration tests for admin add-seats endpoint (TC-ADMIN-001..005)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.bookings.models import Booking
@@ -43,7 +43,7 @@ def _create_event(
     db_session: Session,
     *,
     event_code: str = "SEAT-101",
-    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
     capacity: int = 100,
     seats_available: int = 40,
 ) -> Event:
@@ -82,7 +82,7 @@ def test_admin_adds_seats_increases_capacity_and_seats_available(
 
     Covers: FR-ADMIN-001, TC-ADMIN-001, SRS §16.4 #9.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     event = _create_event(db_session, capacity=100, seats_available=40)
@@ -114,7 +114,7 @@ def test_add_seats_rejects_invalid_seats_with_422(
 
     Covers: FR-ADMIN-001, TC-ADMIN-002.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     event = _create_event(db_session)
@@ -135,14 +135,14 @@ def test_add_seats_unknown_event_non_admin_and_started_event(
 
     Covers: FR-ADMIN-001, FR-ADMIN-002, BR-EVT-07, TC-ADMIN-003.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     regular_user = _create_user(db_session, email="user@example.com", role="user")
     started = _create_event(
         db_session,
         event_code="STARTED-1",
-        starts_at=datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC),
     )
 
     not_found = client.post(
@@ -183,7 +183,7 @@ def test_add_seats_exceeding_capacity_limit_returns_409_and_boundary_succeeds(
 
     Covers: FR-ADMIN-001, INV-1, TC-ADMIN-004.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     headers = _auth_headers(admin, clock)
@@ -220,7 +220,7 @@ def test_add_seats_on_sold_out_event_preserves_inventory_invariant(
 
     Covers: FR-ADMIN-001, INV-2, TC-ADMIN-005.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     admin = _create_user(db_session, email="admin@example.com", role="admin")
     buyer = _create_user(db_session, email="buyer@example.com", role="user")

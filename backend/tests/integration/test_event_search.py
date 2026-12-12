@@ -1,6 +1,6 @@
 """Integration tests for event search and filtering (TC-EVENT-016..025, TC-SEC-001)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
@@ -45,7 +45,7 @@ def _create_event(
     name: str,
     venue: str = "Main Hall",
     category: str = "conference",
-    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
     ticket_price: Decimal = Decimal("500.00"),
 ) -> Event:
     """Insert an event directly into PostgreSQL for search tests."""
@@ -83,7 +83,7 @@ def test_search_by_name_venue_and_category_and_route_precedence(
 
     Covers: FR-EVENT-004, TC-EVENT-016, TC-EVENT-017, TC-EVENT-018, TC-EVENT-024.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     headers = _auth_headers(user, clock)
@@ -130,7 +130,7 @@ def test_search_date_range_and_price_range_inclusive_and_validation(
 
     Covers: FR-EVENT-004, TC-EVENT-019, TC-EVENT-020.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     headers = _auth_headers(user, clock)
@@ -139,14 +139,14 @@ def test_search_date_range_and_price_range_inclusive_and_validation(
         db_session,
         event_code="EVT-JAN",
         name="Jan Event",
-        starts_at=datetime(2030, 1, 10, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 10, 10, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("100.00"),
     )
     e2 = _create_event(
         db_session,
         event_code="EVT-FEB",
         name="Feb Event",
-        starts_at=datetime(2030, 2, 10, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 2, 10, 10, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("300.00"),
     )
 
@@ -191,7 +191,7 @@ def test_search_combined_filters_no_match_and_excludes_past_events(
 
     Covers: FR-EVENT-004, TC-EVENT-021, TC-EVENT-023, TC-EVENT-025.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     headers = _auth_headers(user, clock)
@@ -202,7 +202,7 @@ def test_search_combined_filters_no_match_and_excludes_past_events(
         name="Past Tech Conf",
         venue="Hall A",
         category="conference",
-        starts_at=datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("200.00"),
     )
     target = _create_event(
@@ -211,7 +211,7 @@ def test_search_combined_filters_no_match_and_excludes_past_events(
         name="Future Tech Conf",
         venue="Hall A",
         category="conference",
-        starts_at=datetime(2030, 3, 1, 12, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 3, 1, 12, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("200.00"),
     )
     _create_event(
@@ -220,7 +220,7 @@ def test_search_combined_filters_no_match_and_excludes_past_events(
         name="Future Tech Conf",
         venue="Hall B",
         category="conference",
-        starts_at=datetime(2030, 3, 1, 12, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 3, 1, 12, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("200.00"),
     )
 
@@ -245,7 +245,7 @@ def test_search_escapes_ilike_wildcards_and_treats_sqli_as_data(
 
     Covers: FR-EVENT-004, TC-EVENT-022, TC-SEC-001.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     headers = _auth_headers(user, clock)

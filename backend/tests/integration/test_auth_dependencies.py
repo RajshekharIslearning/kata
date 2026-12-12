@@ -1,13 +1,13 @@
 """Integration tests for current_user and require_admin dependencies (TC-AUTH-010..017)."""
 
 import base64
-from datetime import datetime, timedelta, timezone
 import json
+from datetime import UTC, datetime, timedelta
 
+import pytest
 from fastapi import Depends
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
-import pytest
 from sqlalchemy.orm import Session
 
 from app.core.clock import FixedClock, get_clock
@@ -99,7 +99,7 @@ def test_missing_wrong_scheme_or_malformed_token_returns_401(
 
     Covers: FR-AUTH-003, TC-AUTH-010, SRS §18.1.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
 
     response = client.post("/_probe/protected", json={"count": 1}, headers=headers)
@@ -113,7 +113,7 @@ def test_expired_token_returns_401_using_injected_clock(
 
     Covers: FR-AUTH-003, TC-AUTH-011, SRS §12.4.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
     user = _create_user(db_session)
     token = _mint_token(user.id, clock)
@@ -132,7 +132,7 @@ def test_wrong_secret_and_alg_none_tokens_return_401(db_session: Session) -> Non
 
     Covers: FR-AUTH-003, TC-AUTH-012, SEC-02.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
     user = _create_user(db_session)
 
@@ -171,7 +171,7 @@ def test_deleted_user_token_returns_401(db_session: Session) -> None:
 
     Covers: FR-AUTH-003, TC-AUTH-013.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
     user = _create_user(db_session)
     token = _mint_token(user.id, clock)
@@ -194,7 +194,7 @@ def test_regular_user_on_admin_route_returns_403_and_admin_succeeds(
 
     Covers: FR-AUTH-004, TC-AUTH-014, SEC-04.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
     regular = _create_user(db_session, email="regular@example.com", role="user")
     admin = _create_user(db_session, email="admin@example.com", role="admin")
@@ -235,7 +235,7 @@ def test_unauthenticated_with_invalid_body_returns_401_not_422(
 
     Covers: FR-AUTH-003, TC-AUTH-015, SRS §12.3.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
 
     response = client.post("/_probe/protected", json={"count": "not-an-int"})
@@ -249,7 +249,7 @@ def test_non_admin_with_invalid_body_returns_403_not_422(
 
     Covers: FR-AUTH-004, TC-AUTH-016, SRS §12.3.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
     regular = _create_user(db_session, email="regular@example.com", role="user")
     token = _mint_token(regular.id, clock)
@@ -270,7 +270,7 @@ def test_auth_error_responses_never_expose_secrets_or_tokens(
 
     Covers: TC-AUTH-017, SEC-11.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_probe_client(db_session, clock)
     user = _create_user(db_session, email="safe@example.com", role="user")
     token = _mint_token(user.id, clock)

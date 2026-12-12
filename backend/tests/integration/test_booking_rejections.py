@@ -1,10 +1,10 @@
 """Integration tests for booking rejections and transaction rollback (TC-BOOK-004..011, 013)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -51,7 +51,7 @@ def _create_event(
     event_code: str = "REJ-101",
     capacity: int = 10,
     seats_available: int = 10,
-    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+    starts_at: datetime = datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
 ) -> Event:
     """Insert an event directly into PostgreSQL for booking rejection tests."""
     event = Event(
@@ -100,7 +100,7 @@ def test_booking_rejects_invalid_ticket_quantities_with_422(
 
     Covers: FR-BOOK-002, BR-BOOK-01, BR-BOOK-03, TC-BOOK-004.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     event = _create_event(db_session, capacity=10, seats_available=10)
@@ -126,7 +126,7 @@ def test_booking_exceeding_available_or_sold_out_returns_409_insufficient_seats(
 
     Covers: FR-BOOK-002, BR-BOOK-02, BR-BOOK-03, TC-BOOK-005, TC-BOOK-007.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     headers = _auth_headers(user, clock)
@@ -163,7 +163,7 @@ def test_booking_exact_remaining_seats_succeeds_leaving_zero(
 
     Covers: FR-BOOK-001, TC-BOOK-006.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     event = _create_event(db_session, capacity=5, seats_available=5)
@@ -186,7 +186,7 @@ def test_booking_started_or_exact_now_event_returns_409_precedence(
 
     Covers: FR-BOOK-003, BR-BOOK-04, TC-BOOK-008, TC-BOOK-009.
     """
-    now = datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2030, 1, 1, 12, 0, 0, tzinfo=UTC)
     clock = FixedClock(now)
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
@@ -197,7 +197,7 @@ def test_booking_started_or_exact_now_event_returns_409_precedence(
         event_code="PAST-ZERO",
         capacity=10,
         seats_available=0,
-        starts_at=datetime(2030, 1, 1, 11, 59, 59, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 11, 59, 59, tzinfo=UTC),
     )
     exact_now = _create_event(
         db_session,
@@ -227,7 +227,7 @@ def test_booking_unknown_event_and_unauthenticated_return_404_and_401(
 
     Covers: FR-BOOK-001, TC-BOOK-010, TC-BOOK-011.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     event = _create_event(db_session)
@@ -252,7 +252,7 @@ def test_booking_failure_after_seat_reservation_rolls_back_seats(
 
     Covers: NFR-REL-01, BR-BOOK-08, TC-BOOK-013.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock, raise_server_exceptions=False)
     user = _create_user(db_session)
     event = _create_event(db_session, capacity=10, seats_available=10)

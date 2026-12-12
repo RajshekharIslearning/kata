@@ -1,10 +1,10 @@
 """CLI script to create or promote an admin user idempotently (FR-ADMIN-003)."""
 
 import argparse
-from collections.abc import Sequence
 import getpass
 import os
 import sys
+from collections.abc import Sequence
 
 from pydantic import ValidationError
 from sqlalchemy.orm import sessionmaker

@@ -1,10 +1,10 @@
 """Integration tests for cancellation time boundaries and rollback (TC-CANCEL-005, 006, 009)."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.bookings.models import Booking
@@ -85,13 +85,13 @@ def test_cancel_after_event_started_returns_409_window_closed(
 
     Covers: FR-BOOK-006, BR-CAN-02, TC-CANCEL-005.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 10, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 10, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     event = _create_event(
         db_session,
         event_code="PAST-CAN",
-        starts_at=datetime(2030, 1, 1, 10, 30, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 10, 30, 0, tzinfo=UTC),
     )
 
     booked = client.post(
@@ -122,13 +122,13 @@ def test_cancel_at_exact_event_start_time_returns_409_window_closed(
 
     Covers: FR-BOOK-006, BR-CAN-02, TC-CANCEL-006.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 10, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 10, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock)
     user = _create_user(db_session)
     event = _create_event(
         db_session,
         event_code="EXACT-CAN",
-        starts_at=datetime(2030, 1, 1, 10, 30, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 1, 1, 10, 30, 0, tzinfo=UTC),
     )
 
     booked = client.post(
@@ -159,14 +159,14 @@ def test_cancel_failure_during_seat_restore_rolls_back_booking_status(
 
     Covers: FR-BOOK-007, BR-CAN-06, NFR-REL-01, TC-CANCEL-009.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 10, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 10, 0, 0, tzinfo=UTC))
     client = _make_client(db_session, clock, raise_server_exceptions=False)
     user = _create_user(db_session)
     headers = _auth_headers(user, clock)
     event = _create_event(
         db_session,
         event_code="ROLL-CAN",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
     )
 
     booked = client.post(

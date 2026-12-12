@@ -1,9 +1,9 @@
 """Concurrency tests for booking cancellation and cancel/book races (TC-CONC-005, 006)."""
 
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
-from decimal import Decimal
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from decimal import Decimal
 
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -24,7 +24,7 @@ def test_two_concurrent_cancellations_restore_seats_exactly_once(
 
     Covers: FR-BOOK-006, FR-BOOK-007, INV-1, INV-2, TC-CONC-005.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     user = User(
         name="Owner",
         email="cancel_owner@example.com",
@@ -37,7 +37,7 @@ def test_two_concurrent_cancellations_restore_seats_exactly_once(
         name="Concurrent Cancel Event",
         venue="Main Hall",
         category="concert",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("100.00"),
         capacity=10,
         seats_available=10,
@@ -96,7 +96,7 @@ def test_cancel_and_book_racing_on_full_event_preserves_invariants(
 
     Covers: FR-BOOK-006, FR-BOOK-008, INV-1, INV-2, TC-CONC-006.
     """
-    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=timezone.utc))
+    clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     alice = User(
         name="Alice",
         email="alice_race@example.com",
@@ -115,7 +115,7 @@ def test_cancel_and_book_racing_on_full_event_preserves_invariants(
         name="Full Event Race",
         venue="Arena",
         category="sports",
-        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=timezone.utc),
+        starts_at=datetime(2030, 6, 15, 10, 0, 0, tzinfo=UTC),
         ticket_price=Decimal("50.00"),
         capacity=5,
         seats_available=5,
