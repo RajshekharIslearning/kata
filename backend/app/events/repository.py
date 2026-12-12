@@ -3,7 +3,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import delete, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -94,6 +94,29 @@ def add_seats_atomic(
     return session.scalars(stmt).first()
 
 
+def list_upcoming_events(
+    session: Session,
+    *,
+    now: datetime,
+    page: int,
+    page_size: int,
+) -> tuple[list[Event], int]:
+    """Return paginated upcoming events (starts_at > now) ordered by starts_at, id."""
+    condition = Event.starts_at > now
+    total = session.scalar(select(func.count(Event.id)).where(condition)) or 0
+    offset = (page - 1) * page_size
+    items = list(
+        session.scalars(
+            select(Event)
+            .where(condition)
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+            .offset(offset)
+            .limit(page_size)
+        )
+    )
+    return items, total
+
+
 def save_event_updates(
     session: Session,
     event: Event,
@@ -153,3 +176,26 @@ def add_seats_atomic(
         .returning(Event)
     )
     return session.scalars(stmt).first()
+
+
+def list_upcoming_events(
+    session: Session,
+    *,
+    now: datetime,
+    page: int,
+    page_size: int,
+) -> tuple[list[Event], int]:
+    """Return paginated upcoming events (starts_at > now) ordered by starts_at, id."""
+    condition = Event.starts_at > now
+    total = session.scalar(select(func.count(Event.id)).where(condition)) or 0
+    offset = (page - 1) * page_size
+    items = list(
+        session.scalars(
+            select(Event)
+            .where(condition)
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+            .offset(offset)
+            .limit(page_size)
+        )
+    )
+    return items, total

@@ -1,14 +1,15 @@
 """HTTP routes for event management."""
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.auth.dependencies import require_admin
+from app.auth.dependencies import current_user, require_admin
 from app.core.clock import Clock, get_clock
 from app.core.database import get_session
 from app.events.schemas import (
     AddSeatsRequest,
     CreateEventRequest,
+    EventListResponse,
     EventResponse,
     UpdateEventRequest,
 )
@@ -16,10 +17,35 @@ from app.events.service import (
     add_event_seats,
     create_new_event,
     delete_existing_event,
+    get_upcoming_events,
     update_existing_event,
 )
 
 router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+@router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=EventListResponse,
+    dependencies=[Depends(current_user)],
+)
+def list_events_route(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> EventListResponse:
+    """List upcoming events ordered by start time ascending."""
+    items, total = get_upcoming_events(
+        session, clock=clock, page=page, page_size=page_size
+    )
+    return EventListResponse(
+        items=[EventResponse.model_validate(item) for item in items],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
 
 
 @router.post(
@@ -67,6 +93,30 @@ def delete_event_route(
     """Delete an event with no bookings (admin only)."""
     delete_existing_event(session, event_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "",
+    status_code=status.HTTP_200_OK,
+    response_model=EventListResponse,
+    dependencies=[Depends(current_user)],
+)
+def list_events_route(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> EventListResponse:
+    """List upcoming events ordered by start time ascending."""
+    items, total = get_upcoming_events(
+        session, clock=clock, page=page, page_size=page_size
+    )
+    return EventListResponse(
+        items=[EventResponse.model_validate(item) for item in items],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
 
 
 @router.post(

@@ -17,6 +17,7 @@ from app.events.repository import (
     create_event,
     delete_event,
     get_event_by_id,
+    list_upcoming_events,
     save_event_updates,
 )
 from app.events.schemas import AddSeatsRequest, CreateEventRequest, UpdateEventRequest
@@ -117,3 +118,16 @@ def add_event_seats(
 
     session.commit()
     return updated
+
+
+def get_upcoming_events(
+    session: Session,
+    *,
+    clock: Clock,
+    page: int,
+    page_size: int,
+) -> tuple[list[Event], int]:
+    """Return a page of upcoming events and the total upcoming count."""
+    return list_upcoming_events(
+        session, now=clock.now(), page=page, page_size=page_size
+    )

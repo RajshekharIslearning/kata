@@ -91,3 +91,12 @@ class EventResponse(BaseModel):
     ticket_price: Decimal
     capacity: int
     seats_available: int
+
+
+class EventListResponse(BaseModel):
+    """Paginated list of events matching SRS §16.1."""
+
+    items: list[EventResponse]
+    page: int
+    page_size: int
+    total: int
