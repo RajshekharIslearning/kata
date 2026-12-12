@@ -1,10 +1,17 @@
 """Database persistence operations for User accounts."""
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import EmailAlreadyRegistered
 from app.users.models import User
+
+
+def get_user_by_email(session: Session, email: str) -> User | None:
+    """Fetch a user by normalized lowercase email, or return None."""
+    normalized = email.strip().lower()
+    return session.scalar(select(User).where(User.email == normalized))
 
 
 def create_user(

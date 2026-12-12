@@ -29,3 +29,8 @@ class Settings(BaseSettings):
                 "ENVIRONMENT is not 'dev' or 'test'."
             )
         return self
+
+
+def get_settings() -> Settings:
+    """FastAPI dependency returning validated application settings."""
+    return Settings()

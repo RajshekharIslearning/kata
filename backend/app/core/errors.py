@@ -27,6 +27,17 @@ class EmailAlreadyRegistered(DomainError):
         )
 
 
+class InvalidCredentials(DomainError):
+    """Raised when login fails due to unknown email or wrong password."""
+
+    def __init__(self, message: str = "Invalid email or password.") -> None:
+        super().__init__(
+            code="INVALID_CREDENTIALS",
+            message=message,
+            http_status=401,
+        )
+
+
 def build_error_payload(
     code: str,
     message: str,
