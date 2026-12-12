@@ -21,6 +21,7 @@ from app.bookings.service import (
 )
 from app.core.clock import Clock, get_clock
 from app.core.database import get_session
+from app.core.errors import error_response_spec
 from app.events.models import Event
 from app.users.models import User
 
@@ -50,6 +51,29 @@ def _to_booking_response(
     "/events/{event_id}/book",
     status_code=status.HTTP_201_CREATED,
     response_model=BookingResponse,
+    responses={
+        401: error_response_spec(
+            "Unauthenticated",
+            code="UNAUTHENTICATED",
+            message="Authentication required.",
+        ),
+        404: error_response_spec(
+            "Event not found",
+            code="EVENT_NOT_FOUND",
+            message="Event not found.",
+        ),
+        409: error_response_spec(
+            "Event already started or insufficient seats",
+            code="INSUFFICIENT_SEATS",
+            message="Not enough seats available for this event.",
+        ),
+        422: error_response_spec(
+            "Validation error",
+            code="VALIDATION_ERROR",
+            message="Request validation failed.",
+            details=[{"field": "tickets", "message": "Input should be greater than or equal to 1"}],
+        ),
+    },
 )
 def book_tickets_route(
     event_id: int,
@@ -73,6 +97,19 @@ def book_tickets_route(
     "/bookings/me",
     status_code=status.HTTP_200_OK,
     response_model=BookingListResponse,
+    responses={
+        401: error_response_spec(
+            "Unauthenticated",
+            code="UNAUTHENTICATED",
+            message="Authentication required.",
+        ),
+        422: error_response_spec(
+            "Invalid pagination",
+            code="VALIDATION_ERROR",
+            message="Request validation failed.",
+            details=[{"field": "page", "message": "Input should be greater than or equal to 1"}],
+        ),
+    },
 )
 def my_bookings_route(
     page: int = Query(default=1, ge=1),
@@ -100,6 +137,23 @@ def my_bookings_route(
     "/bookings/{booking_id}/cancel",
     status_code=status.HTTP_200_OK,
     response_model=BookingResponse,
+    responses={
+        401: error_response_spec(
+            "Unauthenticated",
+            code="UNAUTHENTICATED",
+            message="Authentication required.",
+        ),
+        404: error_response_spec(
+            "Booking not found",
+            code="BOOKING_NOT_FOUND",
+            message="Booking not found.",
+        ),
+        409: error_response_spec(
+            "Already cancelled or cancellation window closed",
+            code="BOOKING_ALREADY_CANCELLED",
+            message="Booking has already been cancelled.",
+        ),
+    },
 )
 def cancel_booking_route(
     booking_id: int,

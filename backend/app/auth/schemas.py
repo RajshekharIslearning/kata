@@ -21,7 +21,18 @@ def _normalize_and_validate_email(value: object) -> object:
 class RegisterRequest(BaseModel):
     """Request payload for POST /api/auth/register."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Alice Example",
+                    "email": "alice@example.com",
+                    "password": "SecurePass123",
+                }
+            ]
+        },
+    )
 
     name: str = Field(min_length=1, max_length=100)
     email: str = Field(max_length=254)
@@ -45,7 +56,20 @@ class RegisterRequest(BaseModel):
 class UserResponse(BaseModel):
     """Public user representation returned by registration."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 1,
+                    "name": "Alice Example",
+                    "email": "alice@example.com",
+                    "role": "user",
+                    "created_at": "2026-12-12T10:00:00Z",
+                }
+            ]
+        },
+    )
 
     id: int
     name: str
@@ -57,7 +81,17 @@ class UserResponse(BaseModel):
 class LoginRequest(BaseModel):
     """Request payload for POST /api/auth/login."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "email": "alice@example.com",
+                    "password": "SecurePass123",
+                }
+            ]
+        },
+    )
 
     email: str = Field(max_length=254)
     password: str = Field(min_length=1, max_length=128)
@@ -82,6 +116,24 @@ class LoginUserResponse(BaseModel):
 
 class LoginResponse(BaseModel):
     """Response payload for POST /api/auth/login."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "token_type": "bearer",
+                    "expires_in": 3600,
+                    "user": {
+                        "id": 1,
+                        "name": "Alice Example",
+                        "email": "alice@example.com",
+                        "role": "user",
+                    },
+                }
+            ]
+        }
+    )
 
     access_token: str
     token_type: str = "bearer"

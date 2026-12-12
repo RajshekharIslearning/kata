@@ -5,9 +5,74 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger(__name__)
+
+
+class ErrorDetailSchema(BaseModel):
+    """OpenAPI schema for a single field validation error detail."""
+
+    field: str
+    message: str
+
+
+class ErrorBodySchema(BaseModel):
+    """OpenAPI schema for the inner error object."""
+
+    code: str
+    message: str
+    details: list[ErrorDetailSchema]
+    request_id: str
+
+
+class ErrorEnvelopeSchema(BaseModel):
+    """OpenAPI schema for the standardized SRS §16.1 error envelope."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Request validation failed.",
+                        "details": [
+                            {
+                                "field": "tickets",
+                                "message": "Input should be greater than or equal to 1",
+                            }
+                        ],
+                        "request_id": "8f1c2e3a4b5d6e7f8a9b0c1d2e3f4a5b",
+                    }
+                }
+            ]
+        }
+    )
+
+    error: ErrorBodySchema
+
+
+def error_response_spec(
+    description: str, *, code: str, message: str, details: list[dict[str, str]] | None = None
+) -> dict[str, object]:
+    """Build a FastAPI route-level OpenAPI error response specification."""
+    return {
+        "model": ErrorEnvelopeSchema,
+        "description": description,
+        "content": {
+            "application/json": {
+                "example": {
+                    "error": {
+                        "code": code,
+                        "message": message,
+                        "details": details or [],
+                        "request_id": "8f1c2e3a4b5d6e7f8a9b0c1d2e3f4a5b",
+                    }
+                }
+            }
+        },
+    }
 
 
 class DomainError(Exception):

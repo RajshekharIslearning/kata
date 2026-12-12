@@ -14,6 +14,7 @@ from app.auth.service import login_user, register_user
 from app.core.clock import Clock, get_clock
 from app.core.config import Settings, get_settings
 from app.core.database import get_session
+from app.core.errors import error_response_spec
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -22,6 +23,19 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
     "/register",
     status_code=status.HTTP_201_CREATED,
     response_model=UserResponse,
+    responses={
+        409: error_response_spec(
+            "Email already registered",
+            code="EMAIL_ALREADY_REGISTERED",
+            message="Email is already registered.",
+        ),
+        422: error_response_spec(
+            "Validation error",
+            code="VALIDATION_ERROR",
+            message="Request validation failed.",
+            details=[{"field": "email", "message": "Invalid email address."}],
+        ),
+    },
 )
 def register(
     payload: RegisterRequest,
@@ -36,6 +50,19 @@ def register(
     "/login",
     status_code=status.HTTP_200_OK,
     response_model=LoginResponse,
+    responses={
+        401: error_response_spec(
+            "Invalid credentials",
+            code="INVALID_CREDENTIALS",
+            message="Invalid email or password.",
+        ),
+        422: error_response_spec(
+            "Validation error",
+            code="VALIDATION_ERROR",
+            message="Request validation failed.",
+            details=[{"field": "email", "message": "Field required"}],
+        ),
+    },
 )
 def login(
     payload: LoginRequest,

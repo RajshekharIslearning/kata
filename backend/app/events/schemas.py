@@ -62,17 +62,53 @@ class _EventFieldsBase(BaseModel):
 class CreateEventRequest(_EventFieldsBase):
     """Request payload for POST /api/events."""
 
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "event_code": "TECH-CONF-2027",
+                    "name": "Tech Conf 2027",
+                    "venue": "Convention Centre, Ahmedabad",
+                    "category": "conference",
+                    "starts_at": "2027-03-14T09:30:00+05:30",
+                    "ticket_price": "1500.00",
+                    "capacity": 200,
+                }
+            ]
+        },
+    )
+
     capacity: StrictInt = Field(ge=1, le=1_000_000)
 
 
 class UpdateEventRequest(_EventFieldsBase):
     """Request payload for PUT /api/events/{id} (inventory fields excluded)."""
 
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "event_code": "TECH-CONF-2027",
+                    "name": "Tech Conf 2027 (Updated)",
+                    "venue": "Convention Centre, Ahmedabad",
+                    "category": "conference",
+                    "starts_at": "2027-03-14T10:00:00+05:30",
+                    "ticket_price": "1750.00",
+                }
+            ]
+        },
+    )
+
 
 class AddSeatsRequest(BaseModel):
     """Request payload for POST /api/events/{id}/add-seats."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={"examples": [{"seats": 50}]},
+    )
 
     seats: StrictInt = Field(ge=1, le=100_000)
 
@@ -80,7 +116,24 @@ class AddSeatsRequest(BaseModel):
 class EventResponse(BaseModel):
     """Public event representation matching SRS §16.2."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 12,
+                    "event_code": "TECH-CONF-2027",
+                    "name": "Tech Conf 2027",
+                    "venue": "Convention Centre, Ahmedabad",
+                    "category": "conference",
+                    "starts_at": "2027-03-14T04:00:00Z",
+                    "ticket_price": "1500.00",
+                    "capacity": 200,
+                    "seats_available": 143,
+                }
+            ]
+        },
+    )
 
     id: int
     event_code: str
@@ -95,6 +148,31 @@ class EventResponse(BaseModel):
 
 class EventListResponse(BaseModel):
     """Paginated list of events matching SRS §16.1."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "items": [
+                        {
+                            "id": 12,
+                            "event_code": "TECH-CONF-2027",
+                            "name": "Tech Conf 2027",
+                            "venue": "Convention Centre, Ahmedabad",
+                            "category": "conference",
+                            "starts_at": "2027-03-14T04:00:00Z",
+                            "ticket_price": "1500.00",
+                            "capacity": 200,
+                            "seats_available": 143,
+                        }
+                    ],
+                    "page": 1,
+                    "page_size": 20,
+                    "total": 1,
+                }
+            ]
+        }
+    )
 
     items: list[EventResponse]
     page: int
