@@ -7,7 +7,12 @@ from sqlalchemy.orm import Session
 from app.core.clock import Clock
 from app.core.errors import EventAlreadyStarted, EventNotFound, ValidationDomainError
 from app.events.models import Event
-from app.events.repository import create_event, get_event_by_id, save_event_updates
+from app.events.repository import (
+    create_event,
+    delete_event,
+    get_event_by_id,
+    save_event_updates,
+)
 from app.events.schemas import CreateEventRequest, UpdateEventRequest
 
 
@@ -75,3 +80,10 @@ def update_existing_event(
     session.commit()
     session.refresh(updated)
     return updated
+
+
+def delete_existing_event(session: Session, event_id: int) -> None:
+    """Delete an event that has no bookings, or raise 404/409."""
+    if not delete_event(session, event_id):
+        raise EventNotFound()
+    session.commit()

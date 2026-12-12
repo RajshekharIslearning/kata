@@ -3,10 +3,11 @@
 from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.errors import EventCodeExists
+from app.core.errors import EventCodeExists, EventHasBookings
 from app.events.models import Event
 
 
@@ -54,6 +55,20 @@ def create_event(
     return event
 
 
+def delete_event(session: Session, event_id: int) -> bool:
+    """Delete an event by ID, mapping fk_bookings_event_id_events to 409."""
+    try:
+        result = session.execute(delete(Event).where(Event.id == event_id))
+        session.flush()
+    except IntegrityError as exc:
+        session.rollback()
+        diag = getattr(exc.orig, "diag", None)
+        if getattr(diag, "constraint_name", None) == "fk_bookings_event_id_events":
+            raise EventHasBookings() from exc
+        raise
+    return bool(result.rowcount)
+
+
 def save_event_updates(
     session: Session,
     event: Event,
@@ -74,3 +89,17 @@ def save_event_updates(
     event.ticket_price = ticket_price
     _flush_event_or_map_conflict(session, event_code)
     return event
+
+
+def delete_event(session: Session, event_id: int) -> bool:
+    """Delete an event by ID, mapping fk_bookings_event_id_events to 409."""
+    try:
+        result = session.execute(delete(Event).where(Event.id == event_id))
+        session.flush()
+    except IntegrityError as exc:
+        session.rollback()
+        diag = getattr(exc.orig, "diag", None)
+        if getattr(diag, "constraint_name", None) == "fk_bookings_event_id_events":
+            raise EventHasBookings() from exc
+        raise
+    return bool(result.rowcount)

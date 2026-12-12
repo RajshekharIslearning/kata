@@ -62,6 +62,19 @@ class EventAlreadyStarted(DomainError):
         )
 
 
+class EventHasBookings(DomainError):
+    """Raised when deleting an event that is referenced by existing bookings."""
+
+    def __init__(
+        self, message: str = "Cannot delete an event that has existing bookings."
+    ) -> None:
+        super().__init__(
+            code="EVENT_HAS_BOOKINGS",
+            message=message,
+            http_status=409,
+        )
+
+
 class ValidationDomainError(DomainError):
     """Raised when business/time validation fails after schema parsing."""
 
