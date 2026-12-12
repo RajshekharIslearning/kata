@@ -36,7 +36,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={logout}
-            className="rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="min-h-[44px] rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             Log out
           </button>

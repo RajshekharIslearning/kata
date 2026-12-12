@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { ApiError } from "../api/client";
 import {
@@ -8,6 +8,7 @@ import {
 } from "../api/events";
 import type { EventCategory, EventItem } from "../api/types";
 import { toLocalInputValue, toUtcIsoString } from "../lib/datetime";
+import { trapDialogTabKey } from "../lib/focusTrap";
 
 const CATEGORIES: readonly EventCategory[] = [
   "concert",
@@ -60,13 +61,16 @@ export function EventFormDialog({
   >({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && !isSubmitting) {
         e.preventDefault();
         onClose();
+        return;
       }
+      trapDialogTabKey(e, dialogRef.current);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -194,6 +198,7 @@ export function EventFormDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-form-title"

@@ -377,7 +377,7 @@ export function DashboardPage() {
               key={index}
               data-testid="event-skeleton"
               aria-hidden="true"
-              className="h-48 animate-pulse rounded-lg border border-slate-200 bg-slate-200"
+              className="h-48 animate-pulse motion-reduce:animate-none rounded-lg border border-slate-200 bg-slate-200"
             />
           ))}
         </div>

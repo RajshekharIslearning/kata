@@ -5,6 +5,7 @@ import { cancelBookingRequest, listMyBookingsRequest } from "../api/bookings";
 import { ApiError } from "../api/client";
 import type { BookingItem } from "../api/types";
 import { formatEventDateTime } from "../lib/datetime";
+import { trapDialogTabKey } from "../lib/focusTrap";
 import { formatMoney } from "../lib/money";
 
 const PAGE_SIZE = 20;
@@ -38,6 +39,7 @@ export function MyBookingsPage() {
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const returnFocusElRef = useRef<HTMLElement | null>(null);
+  const cancelDialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.title = "My Bookings — Event Booking";
@@ -84,7 +86,9 @@ export function MyBookingsPage() {
       if (e.key === "Escape" && !isCancelling) {
         e.preventDefault();
         closeCancelDialog();
+        return;
       }
+      trapDialogTabKey(e, cancelDialogRef.current);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -150,7 +154,7 @@ export function MyBookingsPage() {
               key={index}
               data-testid="booking-skeleton"
               aria-hidden="true"
-              className="h-28 animate-pulse rounded-lg border border-slate-200 bg-slate-200"
+              className="h-28 animate-pulse motion-reduce:animate-none rounded-lg border border-slate-200 bg-slate-200"
             />
           ))}
         </div>
@@ -267,6 +271,7 @@ export function MyBookingsPage() {
       {cancelTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div
+            ref={cancelDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="cancel-dialog-title"

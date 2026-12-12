@@ -4,6 +4,7 @@ import { bookTicketsRequest } from "../api/bookings";
 import { ApiError } from "../api/client";
 import type { BookingItem, EventItem } from "../api/types";
 import { formatEventDateTime } from "../lib/datetime";
+import { trapDialogTabKey } from "../lib/focusTrap";
 import { formatMoney, multiplyPrice } from "../lib/money";
 
 interface BookingDialogProps {
@@ -48,7 +49,9 @@ export function BookingDialog({
       if (e.key === "Escape" && !isSubmitting) {
         e.preventDefault();
         onClose();
+        return;
       }
+      trapDialogTabKey(e, dialogRef.current);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => {

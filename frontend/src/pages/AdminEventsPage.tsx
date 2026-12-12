@@ -179,7 +179,7 @@ export function AdminEventsPage() {
               key={index}
               data-testid="admin-event-skeleton"
               aria-hidden="true"
-              className="h-16 animate-pulse rounded-lg border border-slate-200 bg-slate-200"
+              className="h-16 animate-pulse motion-reduce:animate-none rounded-lg border border-slate-200 bg-slate-200"
             />
           ))}
         </div>
@@ -205,78 +205,78 @@ export function AdminEventsPage() {
         </div>
       ) : (
         <>
-          <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">Event</th>
-                  <th className="px-4 py-3">Starts</th>
-                  <th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Seats</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {items.map((eventItem) => (
-                  <tr key={eventItem.id}>
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-slate-900">
-                        {eventItem.name}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        {eventItem.event_code} · {eventItem.venue} ·{" "}
-                        {eventItem.category}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {formatEventDateTime(eventItem.starts_at, true)}
-                    </td>
-                    <td className="px-4 py-3 text-slate-900">
-                      {formatMoney(eventItem.ticket_price)}
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {eventItem.seats_available} / {eventItem.capacity}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex flex-wrap justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActionError(null);
-                            setFormTarget({ mode: "edit", event: eventItem });
-                          }}
-                          className="min-h-[44px] rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActionError(null);
-                            setSeatsInput("");
-                            setSeatsError(null);
-                            setAddSeatsTarget(eventItem);
-                          }}
-                          className="min-h-[44px] rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          Add seats
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActionError(null);
-                            setDeleteTarget(eventItem);
-                          }}
-                          className="min-h-[44px] rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="mt-6 rounded-lg border border-slate-200 bg-white shadow-sm">
+            <div className="hidden border-b border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase text-slate-600 md:grid md:grid-cols-5">
+              <span>Event</span>
+              <span>Starts</span>
+              <span>Price</span>
+              <span>Seats</span>
+              <span className="text-right">Actions</span>
+            </div>
+            <ul
+              data-testid="admin-events-list"
+              className="divide-y divide-slate-200 text-sm"
+            >
+              {items.map((eventItem) => (
+                <li
+                  key={eventItem.id}
+                  className="flex flex-col gap-3 p-4 md:grid md:grid-cols-5 md:items-center md:gap-4"
+                >
+                  <div>
+                    <div className="font-medium text-slate-900">
+                      {eventItem.name}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {eventItem.event_code} · {eventItem.venue} ·{" "}
+                      {eventItem.category}
+                    </div>
+                  </div>
+                  <div className="text-slate-700">
+                    {formatEventDateTime(eventItem.starts_at, true)}
+                  </div>
+                  <div className="text-slate-900">
+                    {formatMoney(eventItem.ticket_price)}
+                  </div>
+                  <div className="text-slate-700">
+                    {eventItem.seats_available} / {eventItem.capacity}
+                  </div>
+                  <div className="flex flex-wrap gap-2 md:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionError(null);
+                        setFormTarget({ mode: "edit", event: eventItem });
+                      }}
+                      className="min-h-[44px] rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionError(null);
+                        setSeatsInput("");
+                        setSeatsError(null);
+                        setAddSeatsTarget(eventItem);
+                      }}
+                      className="min-h-[44px] rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Add seats
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionError(null);
+                        setDeleteTarget(eventItem);
+                      }}
+                      className="min-h-[44px] rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {totalPages > 1 && (
