@@ -199,3 +199,70 @@ def test_create_admin_rejects_weak_password(
     assert "No module named" not in result.stderr
     assert "password" in result.stderr.lower()
     assert db_session.scalar(select(func.count()).select_from(User)) == 0
+
+
+def test_create_admin_promotes_existing_user_preserving_name_and_password_hash(
+    db_session: Session, test_database_url: str
+) -> None:
+    """Verify promoting an existing regular user changes only role to 'admin'.
+
+    Covers: FR-ADMIN-003, TC-ADMIN-006.
+    """
+    original_hash = hash_password("OriginalPass123")
+    existing = User(
+        name="Original Name",
+        email="keepdata@example.com",
+        password_hash=original_hash,
+        role="user",
+    )
+    db_session.add(existing)
+    db_session.commit()
+
+    result = _run_create_admin(
+        ["--email", "keepdata@example.com", "--name", "Different Name"],
+        test_database_url=test_database_url,
+        admin_password="DifferentPass123",
+    )
+
+    assert result.returncode == 0, result.stderr
+    db_session.expire_all()
+    updated = db_session.scalar(select(User).where(User.email == "keepdata@example.com"))
+    assert updated is not None
+    assert updated.role == "admin"
+    assert updated.name == "Original Name"
+    assert updated.password_hash == original_hash
+
+
+def test_create_admin_existing_admin_is_noop_preserving_name_and_password_hash(
+    db_session: Session, test_database_url: str
+) -> None:
+    """Verify running create_admin for an existing admin is a true no-op.
+
+    Covers: FR-ADMIN-003, TC-ADMIN-006.
+    """
+    original_hash = hash_password("AdminPass123")
+    existing = User(
+        name="Original Admin",
+        email="existingadmin@example.com",
+        password_hash=original_hash,
+        role="admin",
+    )
+    db_session.add(existing)
+    db_session.commit()
+
+    result = _run_create_admin(
+        ["--email", "existingadmin@example.com", "--name", "Renamed Admin"],
+        test_database_url=test_database_url,
+        admin_password="DifferentPass123",
+    )
+
+    assert result.returncode == 0, result.stderr
+    db_session.expire_all()
+    unchanged = db_session.scalar(
+        select(User).where(User.email == "existingadmin@example.com")
+    )
+    assert unchanged is not None
+    assert unchanged.role == "admin"
+    assert unchanged.name == "Original Admin"
+    assert unchanged.password_hash == original_hash
+    assert db_session.scalar(select(func.count()).select_from(User)) == 1
