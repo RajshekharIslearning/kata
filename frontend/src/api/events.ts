@@ -13,6 +13,19 @@ export interface EventSearchParams {
   page_size?: number;
 }
 
+export interface UpdateEventPayload {
+  event_code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  starts_at: string;
+  ticket_price: string;
+}
+
+export interface CreateEventPayload extends UpdateEventPayload {
+  capacity: number;
+}
+
 export async function listEventsRequest(
   page = 1,
   pageSize = 20,
@@ -57,4 +70,39 @@ export async function searchEventsRequest(
   return apiRequest<PaginatedResponse<EventItem>>(
     `/api/events/search?${params.toString()}`,
   );
+}
+
+export async function createEventRequest(
+  payload: CreateEventPayload,
+): Promise<EventItem> {
+  return apiRequest<EventItem>("/api/events", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateEventRequest(
+  eventId: number,
+  payload: UpdateEventPayload,
+): Promise<EventItem> {
+  return apiRequest<EventItem>(`/api/events/${eventId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteEventRequest(eventId: number): Promise<void> {
+  await apiRequest<void>(`/api/events/${eventId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function addSeatsRequest(
+  eventId: number,
+  seats: number,
+): Promise<EventItem> {
+  return apiRequest<EventItem>(`/api/events/${eventId}/add-seats`, {
+    method: "POST",
+    body: JSON.stringify({ seats }),
+  });
 }
