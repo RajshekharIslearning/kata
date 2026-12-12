@@ -1,9 +1,30 @@
-"""Standard error envelope formatting and FastAPI exception handlers."""
+"""Domain errors, standard envelope formatting, and FastAPI exception handlers."""
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+class DomainError(Exception):
+    """Base exception for application domain errors mapped to HTTP responses."""
+
+    def __init__(self, code: str, message: str, http_status: int) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.http_status = http_status
+
+
+class EmailAlreadyRegistered(DomainError):
+    """Raised when registering an email that already exists."""
+
+    def __init__(self, message: str = "Email is already registered.") -> None:
+        super().__init__(
+            code="EMAIL_ALREADY_REGISTERED",
+            message=message,
+            http_status=409,
+        )
 
 
 def build_error_payload(
@@ -43,6 +64,20 @@ def _format_validation_details(exc: RequestValidationError) -> list[dict[str, st
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Register standard JSON error-envelope handlers on the FastAPI app."""
+
+    @app.exception_handler(DomainError)
+    async def handle_domain_error(
+        request: Request, exc: DomainError
+    ) -> JSONResponse:
+        request_id = _get_request_id(request)
+        return JSONResponse(
+            status_code=exc.http_status,
+            content=build_error_payload(
+                code=exc.code,
+                message=exc.message,
+                request_id=request_id,
+            ),
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(
