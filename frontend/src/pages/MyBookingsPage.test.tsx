@@ -79,7 +79,9 @@ describe("My Bookings & Cancellation (TC-FE-029..033)", () => {
     const emptyRender = renderMyBookings();
     expect(await screen.findByText(/no bookings yet/i)).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /browse events|events/i }),
+      within(screen.getByRole("main")).getByRole("link", {
+        name: /browse events/i,
+      }),
     ).toHaveAttribute("href", "/");
     emptyRender.unmount();
 
