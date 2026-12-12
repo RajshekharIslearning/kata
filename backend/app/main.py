@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request, Response
 
 from app.auth.router import router as auth_router
 from app.core.errors import register_exception_handlers
+from app.health.router import router as health_router
 
 
 def create_app() -> FastAPI:
@@ -25,10 +26,7 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(application)
     application.include_router(auth_router)
-
-    @application.get("/health")
-    def health_check() -> dict[str, str]:
-        return {"status": "ok"}
+    application.include_router(health_router)
 
     return application
 

@@ -70,6 +70,17 @@ class Forbidden(DomainError):
         )
 
 
+class ServiceUnavailable(DomainError):
+    """Raised when a required backing service (e.g. database) is unreachable."""
+
+    def __init__(self, message: str = "Service temporarily unavailable.") -> None:
+        super().__init__(
+            code="SERVICE_UNAVAILABLE",
+            message=message,
+            http_status=503,
+        )
+
+
 def build_error_payload(
     code: str,
     message: str,
