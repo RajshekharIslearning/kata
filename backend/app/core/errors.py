@@ -40,6 +40,28 @@ class EventCodeExists(DomainError):
         )
 
 
+class EventNotFound(DomainError):
+    """Raised when a target event does not exist."""
+
+    def __init__(self, message: str = "Event not found.") -> None:
+        super().__init__(
+            code="EVENT_NOT_FOUND",
+            message=message,
+            http_status=404,
+        )
+
+
+class EventAlreadyStarted(DomainError):
+    """Raised when mutating or booking an event that has already started."""
+
+    def __init__(self, message: str = "Event has already started.") -> None:
+        super().__init__(
+            code="EVENT_ALREADY_STARTED",
+            message=message,
+            http_status=409,
+        )
+
+
 class ValidationDomainError(DomainError):
     """Raised when business/time validation fails after schema parsing."""
 

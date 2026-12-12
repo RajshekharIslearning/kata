@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import require_admin
 from app.core.clock import Clock, get_clock
 from app.core.database import get_session
-from app.events.schemas import CreateEventRequest, EventResponse
-from app.events.service import create_new_event
+from app.events.schemas import CreateEventRequest, EventResponse, UpdateEventRequest
+from app.events.service import create_new_event, update_existing_event
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -25,4 +25,21 @@ def create_event_route(
 ) -> EventResponse:
     """Create a new event (admin only)."""
     event = create_new_event(session, payload, clock=clock)
+    return EventResponse.model_validate(event)
+
+
+@router.put(
+    "/{event_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=EventResponse,
+    dependencies=[Depends(require_admin)],
+)
+def update_event_route(
+    event_id: int,
+    payload: UpdateEventRequest,
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> EventResponse:
+    """Update an upcoming event's details (admin only)."""
+    event = update_existing_event(session, event_id, payload, clock=clock)
     return EventResponse.model_validate(event)

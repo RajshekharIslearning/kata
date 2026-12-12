@@ -1,22 +1,19 @@
 """Application service for event use cases."""
 
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
-from app.core.errors import ValidationDomainError
+from app.core.errors import EventAlreadyStarted, EventNotFound, ValidationDomainError
 from app.events.models import Event
-from app.events.repository import create_event
-from app.events.schemas import CreateEventRequest
+from app.events.repository import create_event, get_event_by_id, save_event_updates
+from app.events.schemas import CreateEventRequest, UpdateEventRequest
 
 
-def create_new_event(
-    session: Session,
-    payload: CreateEventRequest,
-    *,
-    clock: Clock,
-) -> Event:
-    """Validate future start time, persist a new event, and commit."""
-    if payload.starts_at <= clock.now():
+def _validate_future_starts_at(starts_at: datetime, clock: Clock) -> None:
+    """Ensure event start time is strictly in the future relative to clock."""
+    if starts_at <= clock.now():
         raise ValidationDomainError(
             details=[
                 {
@@ -26,6 +23,15 @@ def create_new_event(
             ]
         )
 
+
+def create_new_event(
+    session: Session,
+    payload: CreateEventRequest,
+    *,
+    clock: Clock,
+) -> Event:
+    """Validate future start time, persist a new event, and commit."""
+    _validate_future_starts_at(payload.starts_at, clock)
     event = create_event(
         session,
         event_code=payload.event_code,
@@ -39,3 +45,33 @@ def create_new_event(
     session.commit()
     session.refresh(event)
     return event
+
+
+def update_existing_event(
+    session: Session,
+    event_id: int,
+    payload: UpdateEventRequest,
+    *,
+    clock: Clock,
+) -> Event:
+    """Update an upcoming event's editable details without modifying inventory."""
+    event = get_event_by_id(session, event_id)
+    if event is None:
+        raise EventNotFound()
+    if event.starts_at <= clock.now():
+        raise EventAlreadyStarted()
+    _validate_future_starts_at(payload.starts_at, clock)
+
+    updated = save_event_updates(
+        session,
+        event,
+        event_code=payload.event_code,
+        name=payload.name,
+        venue=payload.venue,
+        category=payload.category,
+        starts_at=payload.starts_at,
+        ticket_price=payload.ticket_price,
+    )
+    session.commit()
+    session.refresh(updated)
+    return updated

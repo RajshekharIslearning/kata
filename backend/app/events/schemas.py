@@ -9,8 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
 
 
-class CreateEventRequest(BaseModel):
-    """Request payload for POST /api/events."""
+class _EventFieldsBase(BaseModel):
+    """Shared validated fields for event creation and full-replacement update."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -20,7 +20,6 @@ class CreateEventRequest(BaseModel):
     category: EventCategory
     starts_at: datetime
     ticket_price: Decimal
-    capacity: StrictInt = Field(ge=1, le=1_000_000)
 
     @field_validator("event_code", mode="before")
     @classmethod
@@ -58,6 +57,16 @@ class CreateEventRequest(BaseModel):
         if isinstance(exponent, int) and exponent < -2:
             raise ValueError("ticket_price must have at most 2 decimal places.")
         return value
+
+
+class CreateEventRequest(_EventFieldsBase):
+    """Request payload for POST /api/events."""
+
+    capacity: StrictInt = Field(ge=1, le=1_000_000)
+
+
+class UpdateEventRequest(_EventFieldsBase):
+    """Request payload for PUT /api/events/{id} (inventory fields excluded)."""
 
 
 class EventResponse(BaseModel):

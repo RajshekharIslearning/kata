@@ -10,6 +10,23 @@ from app.core.errors import EventCodeExists
 from app.events.models import Event
 
 
+def _flush_event_or_map_conflict(session: Session, event_code: str) -> None:
+    """Flush pending Event changes, mapping uq_events_event_code to 409."""
+    try:
+        session.flush()
+    except IntegrityError as exc:
+        session.rollback()
+        diag = getattr(exc.orig, "diag", None)
+        if getattr(diag, "constraint_name", None) == "uq_events_event_code":
+            raise EventCodeExists(event_code) from exc
+        raise
+
+
+def get_event_by_id(session: Session, event_id: int) -> Event | None:
+    """Fetch an event by primary key, or return None."""
+    return session.get(Event, event_id)
+
+
 def create_event(
     session: Session,
     *,
@@ -33,12 +50,27 @@ def create_event(
         seats_available=capacity,
     )
     session.add(event)
-    try:
-        session.flush()
-    except IntegrityError as exc:
-        session.rollback()
-        diag = getattr(exc.orig, "diag", None)
-        if getattr(diag, "constraint_name", None) == "uq_events_event_code":
-            raise EventCodeExists(event_code) from exc
-        raise
+    _flush_event_or_map_conflict(session, event_code)
+    return event
+
+
+def save_event_updates(
+    session: Session,
+    event: Event,
+    *,
+    event_code: str,
+    name: str,
+    venue: str,
+    category: str,
+    starts_at: datetime,
+    ticket_price: Decimal,
+) -> Event:
+    """Apply full-replacement editable fields to an existing event."""
+    event.event_code = event_code
+    event.name = name
+    event.venue = venue
+    event.category = category
+    event.starts_at = starts_at
+    event.ticket_price = ticket_price
+    _flush_event_or_map_conflict(session, event_code)
     return event
