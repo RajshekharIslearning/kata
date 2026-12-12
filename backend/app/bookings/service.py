@@ -34,14 +34,18 @@ def book_event_tickets(
         raise InsufficientSeats()
 
     total_price = compute_total_price(reserved_event.ticket_price, tickets)
-    booking = insert_booking(
-        session,
-        user_id=user_id,
-        event_id=event_id,
-        tickets=tickets,
-        ticket_price_at_booking=reserved_event.ticket_price,
-        total_price=total_price,
-        booked_at=now,
-    )
-    session.commit()
+    try:
+        booking = insert_booking(
+            session,
+            user_id=user_id,
+            event_id=event_id,
+            tickets=tickets,
+            ticket_price_at_booking=reserved_event.ticket_price,
+            total_price=total_price,
+            booked_at=now,
+        )
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
     return booking, reserved_event
