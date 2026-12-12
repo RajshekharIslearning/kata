@@ -62,9 +62,7 @@ def _create_booking(
 ) -> Booking:
     """Insert a confirmed or cancelled booking directly into PostgreSQL."""
     cancelled_at = (
-        datetime(2030, 1, 1, 1, 0, 0, tzinfo=UTC)
-        if status == "cancelled"
-        else None
+        datetime(2030, 1, 1, 1, 0, 0, tzinfo=UTC) if status == "cancelled" else None
     )
     booking = Booking(
         user_id=user_id,
@@ -142,9 +140,12 @@ def test_delete_event_with_confirmed_booking_returns_409_event_has_bookings(
 
     db_session.expire_all()
     assert db_session.get(Event, event.id) is not None
-    assert db_session.execute(
-        select(Booking).where(Booking.id == booking.id)
-    ).scalar_one_or_none() is not None
+    assert (
+        db_session.execute(
+            select(Booking).where(Booking.id == booking.id)
+        ).scalar_one_or_none()
+        is not None
+    )
 
 
 def test_delete_event_with_only_cancelled_booking_returns_409_event_has_bookings(

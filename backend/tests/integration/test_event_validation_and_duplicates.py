@@ -65,7 +65,9 @@ def _valid_payload(**overrides: object) -> dict[str, object]:
     return payload
 
 
-def _assert_validation_error(response: object, expected_field: str | None = None) -> None:
+def _assert_validation_error(
+    response: object, expected_field: str | None = None
+) -> None:
     """Assert HTTP 422 with the standard VALIDATION_ERROR envelope."""
     assert response.status_code == 422
     body = response.json()

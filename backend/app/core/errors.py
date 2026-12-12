@@ -54,7 +54,11 @@ class ErrorEnvelopeSchema(BaseModel):
 
 
 def error_response_spec(
-    description: str, *, code: str, message: str, details: list[dict[str, str]] | None = None
+    description: str,
+    *,
+    code: str,
+    message: str,
+    details: list[dict[str, str]] | None = None,
 ) -> dict[str, object]:
     """Build a FastAPI route-level OpenAPI error response specification."""
     return {
@@ -326,9 +330,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     """Register standard JSON error-envelope handlers on the FastAPI app."""
 
     @app.exception_handler(DomainError)
-    async def handle_domain_error(
-        request: Request, exc: DomainError
-    ) -> JSONResponse:
+    async def handle_domain_error(request: Request, exc: DomainError) -> JSONResponse:
         request_id = _get_request_id(request)
         return JSONResponse(
             status_code=exc.http_status,
@@ -354,7 +356,9 @@ def register_exception_handlers(app: FastAPI) -> None:
             code, message = "INTERNAL_ERROR", "An unexpected error occurred."
         return JSONResponse(
             status_code=exc.status_code,
-            content=build_error_payload(code=code, message=message, request_id=request_id),
+            content=build_error_payload(
+                code=code, message=message, request_id=request_id
+            ),
         )
 
     @app.exception_handler(RequestValidationError)
@@ -375,7 +379,9 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-        request_id = _get_request_id(request) or request.headers.get("X-Request-ID") or ""
+        request_id = (
+            _get_request_id(request) or request.headers.get("X-Request-ID") or ""
+        )
         logger.exception("Unhandled error request_id=%s", request_id)
         return JSONResponse(
             status_code=500,

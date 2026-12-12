@@ -73,9 +73,7 @@ def get_my_bookings(
     page_size: int,
 ) -> tuple[list[tuple[Booking, Event]], int]:
     """Return paginated bookings belonging to the authenticated user."""
-    return list_user_bookings(
-        session, user_id=user_id, page=page, page_size=page_size
-    )
+    return list_user_bookings(session, user_id=user_id, page=page, page_size=page_size)
 
 
 def cancel_user_booking(

@@ -107,9 +107,7 @@ def add_event_seats(
 ) -> Event:
     """Atomically add seats to an upcoming event, diagnosing 0-row outcomes."""
     now = clock.now()
-    updated = add_seats_atomic(
-        session, event_id=event_id, seats=payload.seats, now=now
-    )
+    updated = add_seats_atomic(session, event_id=event_id, seats=payload.seats, now=now)
     if updated is None:
         event = get_event_by_id(session, event_id)
         if event is None:
@@ -158,7 +156,10 @@ def search_events(
     details: list[dict[str, str]] = []
     if date_from is not None and not _is_aware(date_from):
         details.append(
-            {"field": "date_from", "message": "date_from must include a timezone offset."}
+            {
+                "field": "date_from",
+                "message": "date_from must include a timezone offset.",
+            }
         )
     if date_to is not None and not _is_aware(date_to):
         details.append(

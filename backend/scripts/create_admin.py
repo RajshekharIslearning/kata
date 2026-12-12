@@ -72,7 +72,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ValidationError as exc:
         for err in exc.errors():
             field = ".".join(str(part) for part in err.get("loc", ())) or "input"
-            print(f"Invalid {field}: {err.get('msg', 'Invalid value')}", file=sys.stderr)
+            print(
+                f"Invalid {field}: {err.get('msg', 'Invalid value')}", file=sys.stderr
+            )
         return 1
     return 0
 

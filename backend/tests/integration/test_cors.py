@@ -49,7 +49,9 @@ def test_cors_preflight_allows_required_methods_and_headers(
     )
 
     assert response.status_code in {200, 204}
-    assert response.headers.get("Access-Control-Allow-Origin") == "http://localhost:5173"
+    assert (
+        response.headers.get("Access-Control-Allow-Origin") == "http://localhost:5173"
+    )
 
     allowed_methods = {
         m.strip().upper()
@@ -80,7 +82,10 @@ def test_cors_blocks_unapproved_origin(
         "/api/does-not-exist",
         headers={"Origin": "http://localhost:5173"},
     )
-    assert allowed_resp.headers.get("Access-Control-Allow-Origin") == "http://localhost:5173"
+    assert (
+        allowed_resp.headers.get("Access-Control-Allow-Origin")
+        == "http://localhost:5173"
+    )
 
     blocked_get = client.get(
         "/api/does-not-exist",

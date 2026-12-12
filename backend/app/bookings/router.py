@@ -71,7 +71,12 @@ def _to_booking_response(
             "Validation error",
             code="VALIDATION_ERROR",
             message="Request validation failed.",
-            details=[{"field": "tickets", "message": "Input should be greater than or equal to 1"}],
+            details=[
+                {
+                    "field": "tickets",
+                    "message": "Input should be greater than or equal to 1",
+                }
+            ],
         ),
     },
 )
@@ -107,7 +112,12 @@ def book_tickets_route(
             "Invalid pagination",
             code="VALIDATION_ERROR",
             message="Request validation failed.",
-            details=[{"field": "page", "message": "Input should be greater than or equal to 1"}],
+            details=[
+                {
+                    "field": "page",
+                    "message": "Input should be greater than or equal to 1",
+                }
+            ],
         ),
     },
 )

@@ -88,7 +88,9 @@ def test_validation_error_returns_standard_envelope_with_details() -> None:
     assert error["request_id"] == response.headers.get("X-Request-ID")
     assert isinstance(error["details"], list) and len(error["details"]) >= 1
     assert any(
-        d.get("field") == "tickets" and isinstance(d.get("message"), str) and d["message"]
+        d.get("field") == "tickets"
+        and isinstance(d.get("message"), str)
+        and d["message"]
         for d in error["details"]
     )
 

@@ -28,9 +28,7 @@ def validate_test_database_url(url: str) -> str:
     """Refuse to run tests unless the target database name ends with '_test'."""
     parsed = make_url(url)
     if not parsed.database or not parsed.database.endswith("_test"):
-        raise ValueError(
-            "Refusing to run tests: database name must end with '_test'."
-        )
+        raise ValueError("Refusing to run tests: database name must end with '_test'.")
     return url
 
 

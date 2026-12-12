@@ -25,9 +25,7 @@ def _make_client(db_session: Session, fixed_clock: FixedClock) -> TestClient:
     return TestClient(application)
 
 
-def _create_user(
-    db_session: Session, *, email: str, role: str = "user"
-) -> User:
+def _create_user(db_session: Session, *, email: str, role: str = "user") -> User:
     """Insert a user or admin directly into PostgreSQL for test setup."""
     user = User(
         name="Test Account",

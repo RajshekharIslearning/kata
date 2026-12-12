@@ -153,12 +153,16 @@ def test_invalid_event_capacity_and_seats_rejected(db_session: Session) -> None:
     Covers: TC-DB-001, TC-DB-002, TC-DB-003, INV-1, SRS §15.2.
     """
     with pytest.raises(IntegrityError) as exc_info:
-        _insert_event(db_session, event_code="NEG-SEATS", capacity=10, seats_available=-1)
+        _insert_event(
+            db_session, event_code="NEG-SEATS", capacity=10, seats_available=-1
+        )
     assert _constraint_name(exc_info.value) == "ck_events_seats_nonneg"
     db_session.rollback()
 
     with pytest.raises(IntegrityError) as exc_info:
-        _insert_event(db_session, event_code="OVER-CAP", capacity=10, seats_available=11)
+        _insert_event(
+            db_session, event_code="OVER-CAP", capacity=10, seats_available=11
+        )
     assert _constraint_name(exc_info.value) == "ck_events_seats_le_capacity"
     db_session.rollback()
 

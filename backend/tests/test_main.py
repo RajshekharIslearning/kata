@@ -48,7 +48,9 @@ def test_health_check_returns_503_when_db_is_unreachable() -> None:
     application.dependency_overrides[get_session] = lambda: _FailingSession()
 
     with TestClient(application) as test_client:
-        response = test_client.get("/api/health", headers={"X-Request-ID": "health-down-1"})
+        response = test_client.get(
+            "/api/health", headers={"X-Request-ID": "health-down-1"}
+        )
 
     assert response.status_code == 503
     assert response.headers.get("X-Request-ID") == "health-down-1"

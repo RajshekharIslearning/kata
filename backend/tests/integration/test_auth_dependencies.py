@@ -22,9 +22,7 @@ class _ProbeBody(BaseModel):
     count: int
 
 
-def _make_probe_client(
-    db_session: Session, fixed_clock: FixedClock
-) -> TestClient:
+def _make_probe_client(db_session: Session, fixed_clock: FixedClock) -> TestClient:
     """Build a test app with /_probe/protected and /_probe/admin routes."""
     from app.auth.dependencies import current_user, require_admin
 
@@ -144,18 +142,24 @@ def test_wrong_secret_and_alg_none_tokens_return_401(db_session: Session) -> Non
     )
     _assert_unauthenticated(resp_wrong)
 
-    header_b64 = base64.urlsafe_b64encode(
-        json.dumps({"alg": "none", "typ": "JWT"}).encode()
-    ).rstrip(b"=").decode()
-    payload_b64 = base64.urlsafe_b64encode(
-        json.dumps(
-            {
-                "sub": str(user.id),
-                "iat": int(clock.now().timestamp()),
-                "exp": int((clock.now() + timedelta(minutes=60)).timestamp()),
-            }
-        ).encode()
-    ).rstrip(b"=").decode()
+    header_b64 = (
+        base64.urlsafe_b64encode(json.dumps({"alg": "none", "typ": "JWT"}).encode())
+        .rstrip(b"=")
+        .decode()
+    )
+    payload_b64 = (
+        base64.urlsafe_b64encode(
+            json.dumps(
+                {
+                    "sub": str(user.id),
+                    "iat": int(clock.now().timestamp()),
+                    "exp": int((clock.now() + timedelta(minutes=60)).timestamp()),
+                }
+            ).encode()
+        )
+        .rstrip(b"=")
+        .decode()
+    )
     alg_none_token = f"{header_b64}.{payload_b64}."
 
     resp_none = client.post(

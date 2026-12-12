@@ -157,7 +157,9 @@ def test_event_model_check_constraints() -> None:
     }
 
     assert "ck_events_code_format" in checks
-    assert "event_code ~ '^[A-Z0-9][A-Z0-9_-]{2,29}$'" in checks["ck_events_code_format"]
+    assert (
+        "event_code ~ '^[A-Z0-9][A-Z0-9_-]{2,29}$'" in checks["ck_events_code_format"]
+    )
 
     assert "ck_events_name_not_blank" in checks
     assert "length(btrim(name)) > 0" in checks["ck_events_name_not_blank"].lower()
@@ -167,7 +169,10 @@ def test_event_model_check_constraints() -> None:
 
     assert "ck_events_category" in checks
     normalized_cat = checks["ck_events_category"].replace(" ", "").lower()
-    assert "categoryin('concert','conference','sports','theatre','other')" in normalized_cat
+    assert (
+        "categoryin('concert','conference','sports','theatre','other')"
+        in normalized_cat
+    )
 
     assert "ck_events_price_range" in checks
     price_sql = " ".join(checks["ck_events_price_range"].lower().split())
@@ -178,7 +183,9 @@ def test_event_model_check_constraints() -> None:
     assert "capacity between 1 and 1000000" in cap_sql
 
     assert "ck_events_seats_nonneg" in checks
-    assert "seats_available >= 0" in " ".join(checks["ck_events_seats_nonneg"].lower().split())
+    assert "seats_available >= 0" in " ".join(
+        checks["ck_events_seats_nonneg"].lower().split()
+    )
 
     assert "ck_events_seats_le_capacity" in checks
     assert "seats_available <= capacity" in " ".join(
@@ -193,5 +200,7 @@ def test_event_model_starts_at_index() -> None:
     """
     from app.events.models import Event
 
-    indexes = {idx.name: [col.name for col in idx.columns] for idx in Event.__table__.indexes}
+    indexes = {
+        idx.name: [col.name for col in idx.columns] for idx in Event.__table__.indexes
+    }
     assert indexes == {"ix_events_starts_at": ["starts_at"]}

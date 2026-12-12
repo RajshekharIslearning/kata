@@ -133,7 +133,9 @@ def test_register_rejects_role_field_with_422(
     assert db_session.scalar(select(func.count()).select_from(User)) == 0
 
 
-@pytest.mark.parametrize("bad_email", ["not-an-email", "missing-domain@", "@example.com"])
+@pytest.mark.parametrize(
+    "bad_email", ["not-an-email", "missing-domain@", "@example.com"]
+)
 def test_register_rejects_invalid_email_with_422(
     client: TestClient, bad_email: str
 ) -> None:

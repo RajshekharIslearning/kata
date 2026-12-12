@@ -153,9 +153,7 @@ def test_add_seats_unknown_event_non_admin_and_started_event(
     assert not_found.status_code == 404
     assert not_found.json()["error"]["code"] == "EVENT_NOT_FOUND"
 
-    unauth = client.post(
-        f"/api/events/{started.id}/add-seats", json={"seats": "bad"}
-    )
+    unauth = client.post(f"/api/events/{started.id}/add-seats", json={"seats": "bad"})
     assert unauth.status_code == 401
     assert unauth.json()["error"]["code"] == "UNAUTHENTICATED"
 

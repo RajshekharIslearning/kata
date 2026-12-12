@@ -226,7 +226,9 @@ def test_create_admin_promotes_existing_user_preserving_name_and_password_hash(
 
     assert result.returncode == 0, result.stderr
     db_session.expire_all()
-    updated = db_session.scalar(select(User).where(User.email == "keepdata@example.com"))
+    updated = db_session.scalar(
+        select(User).where(User.email == "keepdata@example.com")
+    )
     assert updated is not None
     assert updated.role == "admin"
     assert updated.name == "Original Name"

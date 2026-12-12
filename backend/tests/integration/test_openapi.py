@@ -48,13 +48,13 @@ def test_openapi_contains_all_expected_endpoints() -> None:
         ("/api/events/{event_id}/book", "post"),
     ],
 )
-def test_openapi_request_body_schemas_have_examples(
-    path: str, method: str
-) -> None:
+def test_openapi_request_body_schemas_have_examples(path: str, method: str) -> None:
     """Verify every endpoint with a JSON request body includes an OpenAPI example."""
     spec = _get_openapi()
     operation = spec["paths"][path][method]
-    schema_ref = operation["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+    schema_ref = operation["requestBody"]["content"]["application/json"]["schema"][
+        "$ref"
+    ]
     schema_name = schema_ref.rsplit("/", 1)[-1]
     schema = spec["components"]["schemas"][schema_name]
     assert "examples" in schema and len(schema["examples"]) >= 1

@@ -45,7 +45,12 @@ router = APIRouter(prefix="/api/events", tags=["events"])
             "Invalid pagination",
             code="VALIDATION_ERROR",
             message="Request validation failed.",
-            details=[{"field": "page", "message": "Input should be greater than or equal to 1"}],
+            details=[
+                {
+                    "field": "page",
+                    "message": "Input should be greater than or equal to 1",
+                }
+            ],
         ),
     },
 )
@@ -82,7 +87,12 @@ def list_events_route(
             "Invalid search filter",
             code="VALIDATION_ERROR",
             message="Request validation failed.",
-            details=[{"field": "date_from", "message": "date_from must not be after date_to."}],
+            details=[
+                {
+                    "field": "date_from",
+                    "message": "date_from must not be after date_to.",
+                }
+            ],
         ),
     },
 )
@@ -146,7 +156,12 @@ def search_events_route(
             "Validation error",
             code="VALIDATION_ERROR",
             message="Request validation failed.",
-            details=[{"field": "capacity", "message": "Input should be greater than or equal to 1"}],
+            details=[
+                {
+                    "field": "capacity",
+                    "message": "Input should be greater than or equal to 1",
+                }
+            ],
         ),
     },
 )
@@ -190,7 +205,9 @@ def create_event_route(
             "Validation error",
             code="VALIDATION_ERROR",
             message="Request validation failed.",
-            details=[{"field": "capacity", "message": "Extra inputs are not permitted"}],
+            details=[
+                {"field": "capacity", "message": "Extra inputs are not permitted"}
+            ],
         ),
     },
 )
@@ -271,7 +288,12 @@ def delete_event_route(
             "Validation error",
             code="VALIDATION_ERROR",
             message="Request validation failed.",
-            details=[{"field": "seats", "message": "Input should be greater than or equal to 1"}],
+            details=[
+                {
+                    "field": "seats",
+                    "message": "Input should be greater than or equal to 1",
+                }
+            ],
         ),
     },
 )

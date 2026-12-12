@@ -261,9 +261,7 @@ def test_search_escapes_ilike_wildcards_and_treats_sqli_as_data(
     assert pct_resp.status_code == 200
     assert [i["id"] for i in pct_resp.json()["items"]] == [literal_pct.id]
 
-    underscore_resp = client.get(
-        "/api/events/search?venue=Arena_", headers=headers
-    )
+    underscore_resp = client.get("/api/events/search?venue=Arena_", headers=headers)
     assert underscore_resp.status_code == 200
     assert [i["id"] for i in underscore_resp.json()["items"]] == [literal_pct.id]
 
