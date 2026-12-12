@@ -78,9 +78,14 @@ describe("API client (TC-FE-041)", () => {
   });
 
   it("returns undefined for 204 No Content responses", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(null, { status: 204 })),
+    );
 
-    const result = await apiRequest<void>("/api/events/1", { method: "DELETE" });
+    const result = await apiRequest<void>("/api/events/1", {
+      method: "DELETE",
+    });
     expect(result).toBeUndefined();
   });
 });
