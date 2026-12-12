@@ -1,12 +1,17 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 import App from "./App.tsx";
 
 describe("App smoke test", () => {
-  it("renders the application heading", () => {
-    render(<App />);
+  it("renders sign in page when unauthenticated", () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    );
     expect(
-      screen.getByRole("heading", { name: /event ticket booking/i }),
+      screen.getByRole("heading", { name: /sign in/i }),
     ).toBeInTheDocument();
   });
 });

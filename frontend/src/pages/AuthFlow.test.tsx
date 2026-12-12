@@ -177,7 +177,12 @@ describe("Auth flows, session, and route guards (TC-FE-001..011)", () => {
       "event_booking_session",
       JSON.stringify({
         token: "jwt-1",
-        user: { id: 1, name: "Alice", email: "alice@example.com", role: "user" },
+        user: {
+          id: 1,
+          name: "Alice",
+          email: "alice@example.com",
+          role: "user",
+        },
       }),
     );
     renderApp(["/"]);
@@ -197,7 +202,12 @@ describe("Auth flows, session, and route guards (TC-FE-001..011)", () => {
       "event_booking_session",
       JSON.stringify({
         token: "jwt-user",
-        user: { id: 1, name: "Alice", email: "alice@example.com", role: "user" },
+        user: {
+          id: 1,
+          name: "Alice",
+          email: "alice@example.com",
+          role: "user",
+        },
       }),
     );
     const { unmount } = renderApp(["/admin/events"]);
@@ -214,7 +224,12 @@ describe("Auth flows, session, and route guards (TC-FE-001..011)", () => {
       "event_booking_session",
       JSON.stringify({
         token: "jwt-admin",
-        user: { id: 2, name: "Admin", email: "admin@example.com", role: "admin" },
+        user: {
+          id: 2,
+          name: "Admin",
+          email: "admin@example.com",
+          role: "admin",
+        },
       }),
     );
     renderApp(["/admin/events"]);
