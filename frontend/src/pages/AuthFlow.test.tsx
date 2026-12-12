@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "../App";
 import * as authApi from "../api/auth";
-import { ApiError } from "../api/client";
+import { ApiError, apiRequest } from "../api/client";
 
 vi.mock("../api/auth", () => ({
   loginRequest: vi.fn(),
@@ -240,5 +240,49 @@ describe("Auth flows, session, and route guards (TC-FE-001..011)", () => {
     expect(
       screen.getByRole("heading", { name: /manage events/i }),
     ).toBeInTheDocument();
+  });
+
+  it("clears session and shows expired message when any API call returns 401 (TC-FE-009)", async () => {
+    sessionStorage.setItem(
+      "event_booking_session",
+      JSON.stringify({
+        token: "expired-jwt",
+        user: {
+          id: 1,
+          name: "Alice",
+          email: "alice@example.com",
+          role: "user",
+        },
+      }),
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: {
+              code: "UNAUTHENTICATED",
+              message: "Token expired",
+              details: [],
+              request_id: "req-401",
+            },
+          }),
+          { status: 401, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+    renderApp(["/"]);
+
+    await expect(apiRequest("/api/events")).rejects.toBeInstanceOf(ApiError);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /sign in/i }),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText(/your session has expired\. please sign in again\./i),
+    ).toBeInTheDocument();
+    expect(sessionStorage.getItem("event_booking_session")).toBeNull();
   });
 });
