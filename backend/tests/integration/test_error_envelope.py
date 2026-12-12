@@ -2,7 +2,9 @@
 
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
+from app.core.database import get_session
 from app.main import app
 
 
@@ -18,12 +20,16 @@ def _validate_endpoint(payload: _SamplePayload) -> dict[str, int]:
 client = TestClient(app)
 
 
-def test_health_includes_request_id() -> None:
-    """Verify /health returns 200 and includes an X-Request-ID header.
+def test_health_includes_request_id(db_session: Session) -> None:
+    """Verify /api/health returns 200 and includes an X-Request-ID header.
 
     Covers: §16.1 Global conventions.
     """
-    response = client.get("/health")
+    app.dependency_overrides[get_session] = lambda: db_session
+    try:
+        response = client.get("/api/health")
+    finally:
+        app.dependency_overrides.pop(get_session, None)
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
@@ -53,7 +59,7 @@ def test_wrong_method_returns_method_not_allowed_envelope() -> None:
 
     Covers: TC-SEC-005, §16.1 Global conventions, §18 Error handling.
     """
-    response = client.post("/health")
+    response = client.post("/api/health")
 
     assert response.status_code == 405
     body = response.json()
