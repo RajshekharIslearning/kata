@@ -3,7 +3,11 @@
 from sqlalchemy.orm import Session
 
 from app.bookings.models import Booking
-from app.bookings.repository import insert_booking, reserve_seats_atomic
+from app.bookings.repository import (
+    insert_booking,
+    list_user_bookings,
+    reserve_seats_atomic,
+)
 from app.bookings.rules import compute_total_price
 from app.core.clock import Clock
 from app.core.errors import EventAlreadyStarted, EventNotFound, InsufficientSeats
@@ -49,3 +53,16 @@ def book_event_tickets(
         session.rollback()
         raise
     return booking, reserved_event
+
+
+def get_my_bookings(
+    session: Session,
+    *,
+    user_id: int,
+    page: int,
+    page_size: int,
+) -> tuple[list[tuple[Booking, Event]], int]:
+    """Return paginated bookings belonging to the authenticated user."""
+    return list_user_bookings(
+        session, user_id=user_id, page=page, page_size=page_size
+    )

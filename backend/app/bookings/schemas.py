@@ -39,3 +39,12 @@ class BookingResponse(BaseModel):
     cancelled_at: datetime | None
     can_cancel: bool
     event: BookingEventSummary
+
+
+class BookingListResponse(BaseModel):
+    """Paginated list of bookings matching SRS §16.1."""
+
+    items: list[BookingResponse]
+    page: int
+    page_size: int
+    total: int

@@ -3,7 +3,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.bookings.models import Booking
@@ -57,3 +57,25 @@ def insert_booking(
     session.add(booking)
     session.flush()
     return booking
+
+
+def list_user_bookings(
+    session: Session,
+    *,
+    user_id: int,
+    page: int,
+    page_size: int,
+) -> tuple[list[tuple[Booking, Event]], int]:
+    """Return paginated (Booking, Event) pairs for a user, newest first."""
+    condition = Booking.user_id == user_id
+    total = session.scalar(select(func.count(Booking.id)).where(condition)) or 0
+    offset = (page - 1) * page_size
+    rows = session.execute(
+        select(Booking, Event)
+        .join(Event, Booking.event_id == Event.id)
+        .where(condition)
+        .order_by(Booking.booked_at.desc(), Booking.id.desc())
+        .offset(offset)
+        .limit(page_size)
+    ).all()
+    return [(row[0], row[1]) for row in rows], total
