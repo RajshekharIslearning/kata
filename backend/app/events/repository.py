@@ -3,8 +3,10 @@
 from datetime import datetime
 from decimal import Decimal
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.errors import EventCodeExists
 from app.events.models import Event
 
 
@@ -31,5 +33,12 @@ def create_event(
         seats_available=capacity,
     )
     session.add(event)
-    session.flush()
+    try:
+        session.flush()
+    except IntegrityError as exc:
+        session.rollback()
+        diag = getattr(exc.orig, "diag", None)
+        if getattr(diag, "constraint_name", None) == "uq_events_event_code":
+            raise EventCodeExists(event_code) from exc
+        raise
     return event

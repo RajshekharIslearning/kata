@@ -19,12 +19,41 @@ class DomainError(Exception):
         message: str,
         http_status: int,
         headers: dict[str, str] | None = None,
+        details: list[dict[str, str]] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.http_status = http_status
         self.headers = headers
+        self.details = details
+
+
+class EventCodeExists(DomainError):
+    """Raised when creating or updating an event with a duplicate event_code."""
+
+    def __init__(self, event_code: str) -> None:
+        super().__init__(
+            code="EVENT_CODE_EXISTS",
+            message=f"Event code '{event_code}' already exists.",
+            http_status=409,
+        )
+
+
+class ValidationDomainError(DomainError):
+    """Raised when business/time validation fails after schema parsing."""
+
+    def __init__(
+        self,
+        details: list[dict[str, str]],
+        message: str = "Request validation failed.",
+    ) -> None:
+        super().__init__(
+            code="VALIDATION_ERROR",
+            message=message,
+            http_status=422,
+            details=details,
+        )
 
 
 class EmailAlreadyRegistered(DomainError):
@@ -116,7 +145,13 @@ def _format_validation_details(exc: RequestValidationError) -> list[dict[str, st
         if loc and loc[0] in {"body", "query", "path", "header", "cookie"}:
             loc = loc[1:]
         field = ".".join(str(part) for part in loc) if loc else "request"
-        details.append({"field": field, "message": str(err.get("msg", "Invalid value"))})
+        message = str(err.get("msg", "Invalid value"))
+        if err.get("type") == "extra_forbidden" and field == "seats_available":
+            message = (
+                "seats_available is server-managed and cannot be supplied; "
+                "use capacity on create."
+            )
+        details.append({"field": field, "message": message})
     return details
 
 
@@ -134,6 +169,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 code=exc.code,
                 message=exc.message,
                 request_id=request_id,
+                details=exc.details,
             ),
             headers=exc.headers,
         )

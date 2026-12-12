@@ -2,8 +2,11 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
+
+EventCategory = Literal["concert", "conference", "sports", "theatre", "other"]
 
 
 class CreateEventRequest(BaseModel):
@@ -11,13 +14,13 @@ class CreateEventRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    event_code: str
-    name: str
-    venue: str
-    category: str
+    event_code: str = Field(pattern=r"^[A-Z0-9][A-Z0-9_-]{2,29}$")
+    name: str = Field(min_length=1, max_length=150)
+    venue: str = Field(min_length=1, max_length=200)
+    category: EventCategory
     starts_at: datetime
     ticket_price: Decimal
-    capacity: int
+    capacity: StrictInt = Field(ge=1, le=1_000_000)
 
     @field_validator("event_code", mode="before")
     @classmethod
@@ -33,6 +36,27 @@ class CreateEventRequest(BaseModel):
         """Trim surrounding whitespace from text fields."""
         if isinstance(value, str):
             return value.strip()
+        return value
+
+    @field_validator("starts_at", mode="after")
+    @classmethod
+    def validate_starts_at_timezone(cls, value: datetime) -> datetime:
+        """Require a timezone-aware datetime."""
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("starts_at must include a timezone offset.")
+        return value
+
+    @field_validator("ticket_price", mode="after")
+    @classmethod
+    def validate_ticket_price(cls, value: Decimal) -> Decimal:
+        """Require a finite non-negative Decimal <= 1,000,000 with <= 2 decimal places."""
+        if not value.is_finite():
+            raise ValueError("ticket_price must be a finite number.")
+        if value < Decimal("0") or value > Decimal("1000000"):
+            raise ValueError("ticket_price must be between 0.00 and 1000000.00.")
+        exponent = value.as_tuple().exponent
+        if isinstance(exponent, int) and exponent < -2:
+            raise ValueError("ticket_price must have at most 2 decimal places.")
         return value
 
 
