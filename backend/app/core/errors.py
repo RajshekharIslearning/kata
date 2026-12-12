@@ -1,9 +1,13 @@
 """Domain errors, standard envelope formatting, and FastAPI exception handlers."""
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger(__name__)
 
 
 class DomainError(Exception):
@@ -168,7 +172,8 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-        request_id = _get_request_id(request)
+        request_id = _get_request_id(request) or request.headers.get("X-Request-ID") or ""
+        logger.exception("Unhandled error request_id=%s", request_id)
         return JSONResponse(
             status_code=500,
             content=build_error_payload(
@@ -176,4 +181,5 @@ def register_exception_handlers(app: FastAPI) -> None:
                 message="An unexpected error occurred.",
                 request_id=request_id,
             ),
+            headers={"X-Request-ID": request_id} if request_id else None,
         )

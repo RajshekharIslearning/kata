@@ -4,15 +4,27 @@ from collections.abc import Awaitable, Callable
 import uuid
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.auth.router import router as auth_router
+from app.core.config import Settings
 from app.core.errors import register_exception_handlers
 from app.health.router import router as health_router
+
+
+def _parse_cors_origins(raw_origins: str) -> list[str]:
+    """Parse comma-separated CORS origins, excluding wildcards."""
+    return [
+        origin.strip()
+        for origin in raw_origins.split(",")
+        if origin.strip() and origin.strip() != "*"
+    ]
 
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
     application = FastAPI()
+    settings = Settings()
 
     @application.middleware("http")
     async def attach_request_id(
@@ -23,6 +35,14 @@ def create_app() -> FastAPI:
         response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
         return response
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=_parse_cors_origins(settings.CORS_ALLOWED_ORIGINS),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
 
     register_exception_handlers(application)
     application.include_router(auth_router)
