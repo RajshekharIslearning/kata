@@ -94,6 +94,33 @@ def add_seats_atomic(
     return session.scalars(stmt).first()
 
 
+def _paginate_events(
+    session: Session,
+    conditions: list[object],
+    *,
+    page: int,
+    page_size: int,
+) -> tuple[list[Event], int]:
+    """Execute a paginated, deterministically ordered Event query."""
+    total = session.scalar(select(func.count(Event.id)).where(*conditions)) or 0
+    offset = (page - 1) * page_size
+    items = list(
+        session.scalars(
+            select(Event)
+            .where(*conditions)
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+            .offset(offset)
+            .limit(page_size)
+        )
+    )
+    return items, total
+
+
+def _escape_ilike(value: str) -> str:
+    """Escape LIKE/ILIKE wildcards (\\, %, _) for literal substring matching."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def list_upcoming_events(
     session: Session,
     *,
@@ -102,19 +129,42 @@ def list_upcoming_events(
     page_size: int,
 ) -> tuple[list[Event], int]:
     """Return paginated upcoming events (starts_at > now) ordered by starts_at, id."""
-    condition = Event.starts_at > now
-    total = session.scalar(select(func.count(Event.id)).where(condition)) or 0
-    offset = (page - 1) * page_size
-    items = list(
-        session.scalars(
-            select(Event)
-            .where(condition)
-            .order_by(Event.starts_at.asc(), Event.id.asc())
-            .offset(offset)
-            .limit(page_size)
-        )
+    return _paginate_events(
+        session, [Event.starts_at > now], page=page, page_size=page_size
     )
-    return items, total
+
+
+def search_upcoming_events(
+    session: Session,
+    *,
+    now: datetime,
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+    page: int = 1,
+    page_size: int = 20,
+) -> tuple[list[Event], int]:
+    """Search upcoming events using AND-combined filters and escaped ILIKE patterns."""
+    conditions: list[object] = [Event.starts_at > now]
+    if name:
+        conditions.append(Event.name.ilike(f"%{_escape_ilike(name)}%", escape="\\"))
+    if venue:
+        conditions.append(Event.venue.ilike(f"%{_escape_ilike(venue)}%", escape="\\"))
+    if category is not None:
+        conditions.append(Event.category == category)
+    if date_from is not None:
+        conditions.append(Event.starts_at >= date_from)
+    if date_to is not None:
+        conditions.append(Event.starts_at <= date_to)
+    if min_price is not None:
+        conditions.append(Event.ticket_price >= min_price)
+    if max_price is not None:
+        conditions.append(Event.ticket_price <= max_price)
+    return _paginate_events(session, conditions, page=page, page_size=page_size)
 
 
 def save_event_updates(
@@ -178,6 +228,33 @@ def add_seats_atomic(
     return session.scalars(stmt).first()
 
 
+def _paginate_events(
+    session: Session,
+    conditions: list[object],
+    *,
+    page: int,
+    page_size: int,
+) -> tuple[list[Event], int]:
+    """Execute a paginated, deterministically ordered Event query."""
+    total = session.scalar(select(func.count(Event.id)).where(*conditions)) or 0
+    offset = (page - 1) * page_size
+    items = list(
+        session.scalars(
+            select(Event)
+            .where(*conditions)
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+            .offset(offset)
+            .limit(page_size)
+        )
+    )
+    return items, total
+
+
+def _escape_ilike(value: str) -> str:
+    """Escape LIKE/ILIKE wildcards (\\, %, _) for literal substring matching."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def list_upcoming_events(
     session: Session,
     *,
@@ -186,16 +263,39 @@ def list_upcoming_events(
     page_size: int,
 ) -> tuple[list[Event], int]:
     """Return paginated upcoming events (starts_at > now) ordered by starts_at, id."""
-    condition = Event.starts_at > now
-    total = session.scalar(select(func.count(Event.id)).where(condition)) or 0
-    offset = (page - 1) * page_size
-    items = list(
-        session.scalars(
-            select(Event)
-            .where(condition)
-            .order_by(Event.starts_at.asc(), Event.id.asc())
-            .offset(offset)
-            .limit(page_size)
-        )
+    return _paginate_events(
+        session, [Event.starts_at > now], page=page, page_size=page_size
     )
-    return items, total
+
+
+def search_upcoming_events(
+    session: Session,
+    *,
+    now: datetime,
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+    page: int = 1,
+    page_size: int = 20,
+) -> tuple[list[Event], int]:
+    """Search upcoming events using AND-combined filters and escaped ILIKE patterns."""
+    conditions: list[object] = [Event.starts_at > now]
+    if name:
+        conditions.append(Event.name.ilike(f"%{_escape_ilike(name)}%", escape="\\"))
+    if venue:
+        conditions.append(Event.venue.ilike(f"%{_escape_ilike(venue)}%", escape="\\"))
+    if category is not None:
+        conditions.append(Event.category == category)
+    if date_from is not None:
+        conditions.append(Event.starts_at >= date_from)
+    if date_to is not None:
+        conditions.append(Event.starts_at <= date_to)
+    if min_price is not None:
+        conditions.append(Event.ticket_price >= min_price)
+    if max_price is not None:
+        conditions.append(Event.ticket_price <= max_price)
+    return _paginate_events(session, conditions, page=page, page_size=page_size)

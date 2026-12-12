@@ -1,5 +1,8 @@
 """HTTP routes for event management."""
 
+from datetime import datetime
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
@@ -9,6 +12,7 @@ from app.core.database import get_session
 from app.events.schemas import (
     AddSeatsRequest,
     CreateEventRequest,
+    EventCategory,
     EventListResponse,
     EventResponse,
     UpdateEventRequest,
@@ -18,6 +22,7 @@ from app.events.service import (
     create_new_event,
     delete_existing_event,
     get_upcoming_events,
+    search_events,
     update_existing_event,
 )
 
@@ -39,6 +44,47 @@ def list_events_route(
     """List upcoming events ordered by start time ascending."""
     items, total = get_upcoming_events(
         session, clock=clock, page=page, page_size=page_size
+    )
+    return EventListResponse(
+        items=[EventResponse.model_validate(item) for item in items],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
+
+
+@router.get(
+    "/search",
+    status_code=status.HTTP_200_OK,
+    response_model=EventListResponse,
+    dependencies=[Depends(current_user)],
+)
+def search_events_route(
+    name: str | None = Query(default=None, max_length=150),
+    venue: str | None = Query(default=None, max_length=200),
+    category: EventCategory | None = Query(default=None),
+    date_from: datetime | None = Query(default=None),
+    date_to: datetime | None = Query(default=None),
+    min_price: Decimal | None = Query(default=None, ge=0),
+    max_price: Decimal | None = Query(default=None, ge=0),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> EventListResponse:
+    """Search upcoming events with optional AND-combined filters."""
+    items, total = search_events(
+        session,
+        clock=clock,
+        name=name,
+        venue=venue,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+        min_price=min_price,
+        max_price=max_price,
+        page=page,
+        page_size=page_size,
     )
     return EventListResponse(
         items=[EventResponse.model_validate(item) for item in items],
@@ -110,6 +156,47 @@ def list_events_route(
     """List upcoming events ordered by start time ascending."""
     items, total = get_upcoming_events(
         session, clock=clock, page=page, page_size=page_size
+    )
+    return EventListResponse(
+        items=[EventResponse.model_validate(item) for item in items],
+        page=page,
+        page_size=page_size,
+        total=total,
+    )
+
+
+@router.get(
+    "/search",
+    status_code=status.HTTP_200_OK,
+    response_model=EventListResponse,
+    dependencies=[Depends(current_user)],
+)
+def search_events_route(
+    name: str | None = Query(default=None, max_length=150),
+    venue: str | None = Query(default=None, max_length=200),
+    category: EventCategory | None = Query(default=None),
+    date_from: datetime | None = Query(default=None),
+    date_to: datetime | None = Query(default=None),
+    min_price: Decimal | None = Query(default=None, ge=0),
+    max_price: Decimal | None = Query(default=None, ge=0),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> EventListResponse:
+    """Search upcoming events with optional AND-combined filters."""
+    items, total = search_events(
+        session,
+        clock=clock,
+        name=name,
+        venue=venue,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+        min_price=min_price,
+        max_price=max_price,
+        page=page,
+        page_size=page_size,
     )
     return EventListResponse(
         items=[EventResponse.model_validate(item) for item in items],

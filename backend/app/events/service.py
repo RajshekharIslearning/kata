@@ -1,6 +1,7 @@
 """Application service for event use cases."""
 
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
@@ -19,6 +20,7 @@ from app.events.repository import (
     get_event_by_id,
     list_upcoming_events,
     save_event_updates,
+    search_upcoming_events,
 )
 from app.events.schemas import AddSeatsRequest, CreateEventRequest, UpdateEventRequest
 
@@ -130,4 +132,65 @@ def get_upcoming_events(
     """Return a page of upcoming events and the total upcoming count."""
     return list_upcoming_events(
         session, now=clock.now(), page=page, page_size=page_size
+    )
+
+
+def _is_aware(value: datetime) -> bool:
+    """Return True if datetime has a timezone offset."""
+    return value.tzinfo is not None and value.utcoffset() is not None
+
+
+def search_events(
+    session: Session,
+    *,
+    clock: Clock,
+    name: str | None = None,
+    venue: str | None = None,
+    category: str | None = None,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+    page: int = 1,
+    page_size: int = 20,
+) -> tuple[list[Event], int]:
+    """Validate search range/timezone filters and query upcoming events."""
+    details: list[dict[str, str]] = []
+    if date_from is not None and not _is_aware(date_from):
+        details.append(
+            {"field": "date_from", "message": "date_from must include a timezone offset."}
+        )
+    if date_to is not None and not _is_aware(date_to):
+        details.append(
+            {"field": "date_to", "message": "date_to must include a timezone offset."}
+        )
+    if (
+        date_from is not None
+        and date_to is not None
+        and _is_aware(date_from)
+        and _is_aware(date_to)
+        and date_from > date_to
+    ):
+        details.append(
+            {"field": "date_from", "message": "date_from must not be after date_to."}
+        )
+    if min_price is not None and max_price is not None and min_price > max_price:
+        details.append(
+            {"field": "min_price", "message": "min_price must not exceed max_price."}
+        )
+    if details:
+        raise ValidationDomainError(details=details)
+
+    return search_upcoming_events(
+        session,
+        now=clock.now(),
+        name=name,
+        venue=venue,
+        category=category,
+        date_from=date_from,
+        date_to=date_to,
+        min_price=min_price,
+        max_price=max_price,
+        page=page,
+        page_size=page_size,
     )
