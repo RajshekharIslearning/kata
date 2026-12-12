@@ -5,15 +5,21 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
-from app.core.errors import EventAlreadyStarted, EventNotFound, ValidationDomainError
+from app.core.errors import (
+    CapacityLimitExceeded,
+    EventAlreadyStarted,
+    EventNotFound,
+    ValidationDomainError,
+)
 from app.events.models import Event
 from app.events.repository import (
+    add_seats_atomic,
     create_event,
     delete_event,
     get_event_by_id,
     save_event_updates,
 )
-from app.events.schemas import CreateEventRequest, UpdateEventRequest
+from app.events.schemas import AddSeatsRequest, CreateEventRequest, UpdateEventRequest
 
 
 def _validate_future_starts_at(starts_at: datetime, clock: Clock) -> None:
@@ -87,3 +93,27 @@ def delete_existing_event(session: Session, event_id: int) -> None:
     if not delete_event(session, event_id):
         raise EventNotFound()
     session.commit()
+
+
+def add_event_seats(
+    session: Session,
+    event_id: int,
+    payload: AddSeatsRequest,
+    *,
+    clock: Clock,
+) -> Event:
+    """Atomically add seats to an upcoming event, diagnosing 0-row outcomes."""
+    now = clock.now()
+    updated = add_seats_atomic(
+        session, event_id=event_id, seats=payload.seats, now=now
+    )
+    if updated is None:
+        event = get_event_by_id(session, event_id)
+        if event is None:
+            raise EventNotFound()
+        if event.starts_at <= now:
+            raise EventAlreadyStarted()
+        raise CapacityLimitExceeded()
+
+    session.commit()
+    return updated

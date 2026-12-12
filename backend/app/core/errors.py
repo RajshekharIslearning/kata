@@ -75,6 +75,22 @@ class EventHasBookings(DomainError):
         )
 
 
+class CapacityLimitExceeded(DomainError):
+    """Raised when adding seats would push event capacity past 1,000,000."""
+
+    def __init__(
+        self,
+        message: str = (
+            "Adding these seats would exceed the maximum capacity of 1,000,000."
+        ),
+    ) -> None:
+        super().__init__(
+            code="CAPACITY_LIMIT_EXCEEDED",
+            message=message,
+            http_status=409,
+        )
+
+
 class ValidationDomainError(DomainError):
     """Raised when business/time validation fails after schema parsing."""
 

@@ -6,8 +6,14 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import require_admin
 from app.core.clock import Clock, get_clock
 from app.core.database import get_session
-from app.events.schemas import CreateEventRequest, EventResponse, UpdateEventRequest
+from app.events.schemas import (
+    AddSeatsRequest,
+    CreateEventRequest,
+    EventResponse,
+    UpdateEventRequest,
+)
 from app.events.service import (
+    add_event_seats,
     create_new_event,
     delete_existing_event,
     update_existing_event,
@@ -61,3 +67,20 @@ def delete_event_route(
     """Delete an event with no bookings (admin only)."""
     delete_existing_event(session, event_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/{event_id}/add-seats",
+    status_code=status.HTTP_200_OK,
+    response_model=EventResponse,
+    dependencies=[Depends(require_admin)],
+)
+def add_seats_route(
+    event_id: int,
+    payload: AddSeatsRequest,
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> EventResponse:
+    """Add seats to an upcoming event (admin only)."""
+    event = add_event_seats(session, event_id, payload, clock=clock)
+    return EventResponse.model_validate(event)

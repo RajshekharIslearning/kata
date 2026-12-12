@@ -69,6 +69,14 @@ class UpdateEventRequest(_EventFieldsBase):
     """Request payload for PUT /api/events/{id} (inventory fields excluded)."""
 
 
+class AddSeatsRequest(BaseModel):
+    """Request payload for POST /api/events/{id}/add-seats."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    seats: StrictInt = Field(ge=1, le=100_000)
+
+
 class EventResponse(BaseModel):
     """Public event representation matching SRS §16.2."""
 

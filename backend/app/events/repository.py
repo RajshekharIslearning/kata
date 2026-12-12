@@ -3,7 +3,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import delete
+from sqlalchemy import delete, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -69,6 +69,31 @@ def delete_event(session: Session, event_id: int) -> bool:
     return bool(result.rowcount)
 
 
+def add_seats_atomic(
+    session: Session,
+    *,
+    event_id: int,
+    seats: int,
+    now: datetime,
+) -> Event | None:
+    """Atomically increment capacity and seats_available if upcoming and within limit."""
+    stmt = (
+        update(Event)
+        .where(
+            Event.id == event_id,
+            Event.starts_at > now,
+            Event.capacity + seats <= 1_000_000,
+        )
+        .values(
+            capacity=Event.capacity + seats,
+            seats_available=Event.seats_available + seats,
+            updated_at=now,
+        )
+        .returning(Event)
+    )
+    return session.scalars(stmt).first()
+
+
 def save_event_updates(
     session: Session,
     event: Event,
@@ -103,3 +128,28 @@ def delete_event(session: Session, event_id: int) -> bool:
             raise EventHasBookings() from exc
         raise
     return bool(result.rowcount)
+
+
+def add_seats_atomic(
+    session: Session,
+    *,
+    event_id: int,
+    seats: int,
+    now: datetime,
+) -> Event | None:
+    """Atomically increment capacity and seats_available if upcoming and within limit."""
+    stmt = (
+        update(Event)
+        .where(
+            Event.id == event_id,
+            Event.starts_at > now,
+            Event.capacity + seats <= 1_000_000,
+        )
+        .values(
+            capacity=Event.capacity + seats,
+            seats_available=Event.seats_available + seats,
+            updated_at=now,
+        )
+        .returning(Event)
+    )
+    return session.scalars(stmt).first()
