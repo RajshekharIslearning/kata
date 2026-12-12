@@ -190,9 +190,7 @@ describe("Booking Dialog & Button States (TC-FE-020..028, TC-FE-040)", () => {
     await waitFor(() => {
       expect(bookingsApi.bookTicketsRequest).toHaveBeenCalledWith(12, 2);
     });
-    expect(
-      await screen.findByText(/booking confirmed/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/booking confirmed/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(eventsApi.listEventsRequest).toHaveBeenCalledTimes(2);
     });

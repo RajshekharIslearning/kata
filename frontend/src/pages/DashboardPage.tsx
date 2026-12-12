@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { ApiError } from "../api/client";
 import {
@@ -7,6 +7,7 @@ import {
   type EventSearchParams,
 } from "../api/events";
 import type { EventCategory, EventItem } from "../api/types";
+import { BookingDialog } from "../components/BookingDialog";
 import { EventCard } from "../components/EventCard";
 import { toUtcIsoString } from "../lib/datetime";
 
@@ -46,6 +47,30 @@ export function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [bookingTarget, setBookingTarget] = useState<EventItem | null>(null);
+  const returnFocusElRef = useRef<HTMLElement | null>(null);
+
+  const selectedEvent = bookingTarget
+    ? (items.find((item) => item.id === bookingTarget.id) ?? bookingTarget)
+    : null;
+
+  function handleOpenBooking(eventItem: EventItem) {
+    returnFocusElRef.current = document.activeElement as HTMLElement | null;
+    setBookingTarget(eventItem);
+  }
+
+  function handleCloseBooking() {
+    setBookingTarget(null);
+    const trigger = returnFocusElRef.current;
+    returnFocusElRef.current = null;
+    window.requestAnimationFrame(() => {
+      trigger?.focus();
+    });
+  }
+
+  function handleRefreshEvents() {
+    setQuery((prev) => ({ ...prev, retryTick: prev.retryTick + 1 }));
+  }
 
   useEffect(() => {
     document.title = "Upcoming Events — Event Booking";
@@ -393,7 +418,12 @@ export function DashboardPage() {
         <>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
-              <EventCard key={item.id} event={item} nowMs={nowMs} />
+              <EventCard
+                key={item.id}
+                event={item}
+                nowMs={nowMs}
+                onBook={handleOpenBooking}
+              />
             ))}
           </div>
 
@@ -434,6 +464,15 @@ export function DashboardPage() {
             </div>
           </nav>
         </>
+      )}
+
+      {selectedEvent && (
+        <BookingDialog
+          event={selectedEvent}
+          onClose={handleCloseBooking}
+          onBookingSuccess={handleRefreshEvents}
+          onRefreshEvents={handleRefreshEvents}
+        />
       )}
     </main>
   );
