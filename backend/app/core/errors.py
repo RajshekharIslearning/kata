@@ -91,6 +91,19 @@ class CapacityLimitExceeded(DomainError):
         )
 
 
+class InsufficientSeats(DomainError):
+    """Raised when requested tickets exceed the event's available seats."""
+
+    def __init__(
+        self, message: str = "Not enough seats available for this event."
+    ) -> None:
+        super().__init__(
+            code="INSUFFICIENT_SEATS",
+            message=message,
+            http_status=409,
+        )
+
+
 class ValidationDomainError(DomainError):
     """Raised when business/time validation fails after schema parsing."""
 
