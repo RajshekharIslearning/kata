@@ -104,6 +104,44 @@ class InsufficientSeats(DomainError):
         )
 
 
+class BookingNotFound(DomainError):
+    """Raised when a booking does not exist or is not owned by the caller."""
+
+    def __init__(self, message: str = "Booking not found.") -> None:
+        super().__init__(
+            code="BOOKING_NOT_FOUND",
+            message=message,
+            http_status=404,
+        )
+
+
+class BookingAlreadyCancelled(DomainError):
+    """Raised when attempting to cancel an already-cancelled booking."""
+
+    def __init__(self, message: str = "Booking has already been cancelled.") -> None:
+        super().__init__(
+            code="BOOKING_ALREADY_CANCELLED",
+            message=message,
+            http_status=409,
+        )
+
+
+class CancellationWindowClosed(DomainError):
+    """Raised when attempting to cancel a booking after the event has started."""
+
+    def __init__(
+        self,
+        message: str = (
+            "Cancellation window has closed because the event has started."
+        ),
+    ) -> None:
+        super().__init__(
+            code="CANCELLATION_WINDOW_CLOSED",
+            message=message,
+            http_status=409,
+        )
+
+
 class ValidationDomainError(DomainError):
     """Raised when business/time validation fails after schema parsing."""
 

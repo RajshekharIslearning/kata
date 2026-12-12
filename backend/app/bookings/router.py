@@ -14,7 +14,11 @@ from app.bookings.schemas import (
     BookingResponse,
     BookTicketsRequest,
 )
-from app.bookings.service import book_event_tickets, get_my_bookings
+from app.bookings.service import (
+    book_event_tickets,
+    cancel_user_booking,
+    get_my_bookings,
+)
 from app.core.clock import Clock, get_clock
 from app.core.database import get_session
 from app.events.models import Event
@@ -90,3 +94,21 @@ def my_bookings_route(
         page_size=page_size,
         total=total,
     )
+
+
+@router.post(
+    "/bookings/{booking_id}/cancel",
+    status_code=status.HTTP_200_OK,
+    response_model=BookingResponse,
+)
+def cancel_booking_route(
+    booking_id: int,
+    user: User = Depends(current_user),
+    session: Session = Depends(get_session),
+    clock: Clock = Depends(get_clock),
+) -> BookingResponse:
+    """Cancel an owned confirmed booking before the event starts."""
+    booking, event = cancel_user_booking(
+        session, booking_id=booking_id, user_id=user.id, clock=clock
+    )
+    return _to_booking_response(booking, event, now=clock.now())

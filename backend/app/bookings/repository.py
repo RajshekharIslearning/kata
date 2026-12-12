@@ -79,3 +79,63 @@ def list_user_bookings(
         .limit(page_size)
     ).all()
     return [(row[0], row[1]) for row in rows], total
+
+
+def claim_booking_for_cancellation(
+    session: Session,
+    *,
+    booking_id: int,
+    user_id: int,
+    now: datetime,
+) -> Booking | None:
+    """Atomically transition an owned confirmed upcoming booking to cancelled."""
+    stmt = (
+        update(Booking)
+        .where(
+            Booking.id == booking_id,
+            Booking.user_id == user_id,
+            Booking.status == "confirmed",
+            Booking.event_id == Event.id,
+            Event.starts_at > now,
+        )
+        .values(status="cancelled", cancelled_at=now)
+        .returning(Booking)
+    )
+    return session.scalars(stmt).first()
+
+
+def restore_event_seats(
+    session: Session,
+    *,
+    event_id: int,
+    tickets: int,
+    now: datetime,
+) -> Event:
+    """Restore cancelled tickets back to events.seats_available."""
+    stmt = (
+        update(Event)
+        .where(Event.id == event_id)
+        .values(
+            seats_available=Event.seats_available + tickets,
+            updated_at=now,
+        )
+        .returning(Event)
+    )
+    return session.scalars(stmt).one()
+
+
+def get_user_booking_with_event(
+    session: Session,
+    *,
+    booking_id: int,
+    user_id: int,
+) -> tuple[Booking, Event] | None:
+    """Fetch a booking and its event scoped to the owning user."""
+    row = session.execute(
+        select(Booking, Event)
+        .join(Event, Booking.event_id == Event.id)
+        .where(Booking.id == booking_id, Booking.user_id == user_id)
+    ).first()
+    if row is None:
+        return None
+    return row[0], row[1]
