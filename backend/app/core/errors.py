@@ -9,11 +9,18 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 class DomainError(Exception):
     """Base exception for application domain errors mapped to HTTP responses."""
 
-    def __init__(self, code: str, message: str, http_status: int) -> None:
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        http_status: int,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.http_status = http_status
+        self.headers = headers
 
 
 class EmailAlreadyRegistered(DomainError):
@@ -35,6 +42,31 @@ class InvalidCredentials(DomainError):
             code="INVALID_CREDENTIALS",
             message=message,
             http_status=401,
+        )
+
+
+class Unauthenticated(DomainError):
+    """Raised when authentication is missing, malformed, invalid, or expired."""
+
+    def __init__(self, message: str = "Authentication required.") -> None:
+        super().__init__(
+            code="UNAUTHENTICATED",
+            message=message,
+            http_status=401,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
+class Forbidden(DomainError):
+    """Raised when an authenticated user lacks the required role."""
+
+    def __init__(
+        self, message: str = "You do not have permission to perform this action."
+    ) -> None:
+        super().__init__(
+            code="FORBIDDEN",
+            message=message,
+            http_status=403,
         )
 
 
@@ -88,6 +120,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 message=exc.message,
                 request_id=request_id,
             ),
+            headers=exc.headers,
         )
 
     @app.exception_handler(StarletteHTTPException)

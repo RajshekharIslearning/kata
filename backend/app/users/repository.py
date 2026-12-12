@@ -8,6 +8,11 @@ from app.core.errors import EmailAlreadyRegistered
 from app.users.models import User
 
 
+def get_user_by_id(session: Session, user_id: int) -> User | None:
+    """Fetch a user by primary key, or return None."""
+    return session.get(User, user_id)
+
+
 def get_user_by_email(session: Session, email: str) -> User | None:
     """Fetch a user by normalized lowercase email, or return None."""
     normalized = email.strip().lower()
