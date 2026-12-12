@@ -257,17 +257,19 @@ describe("Auth flows, session, and route guards (TC-FE-001..011)", () => {
     );
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            error: {
-              code: "UNAUTHENTICATED",
-              message: "Token expired",
-              details: [],
-              request_id: "req-401",
-            },
-          }),
-          { status: 401, headers: { "Content-Type": "application/json" } },
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              error: {
+                code: "UNAUTHENTICATED",
+                message: "Token expired",
+                details: [],
+                request_id: "req-401",
+              },
+            }),
+            { status: 401, headers: { "Content-Type": "application/json" } },
+          ),
         ),
       ),
     );

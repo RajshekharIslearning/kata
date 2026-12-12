@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -75,7 +75,9 @@ describe("Dashboard & Event Filters (TC-FE-012..019)", () => {
       await screen.findByRole("heading", { name: /tech conference/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/convention centre/i)).toBeInTheDocument();
-    expect(screen.getByText(/conference/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("article")).getByText(/^conference$/i),
+    ).toBeInTheDocument();
     expect(screen.getByText(/2030/)).toBeInTheDocument();
     expect(screen.getByText(/500\.00/)).toBeInTheDocument();
     expect(screen.getByText(/42/)).toBeInTheDocument();
