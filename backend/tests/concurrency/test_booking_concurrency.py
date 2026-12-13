@@ -383,6 +383,8 @@ def test_delete_vs_booking_race_leaves_no_orphan(
     """
     clock = FixedClock(datetime(2030, 1, 1, 0, 0, 0, tzinfo=UTC))
     users, event = _seed_users_and_event(db_session, user_count=1, capacity=10)
+    event_id = event.id
+    user_id = users[0].id
     engine = create_engine(test_database_url, pool_size=4, max_overflow=2)
     session_factory = sessionmaker(bind=engine, expire_on_commit=False)
     barrier = threading.Barrier(2)
@@ -392,7 +394,7 @@ def test_delete_vs_booking_race_leaves_no_orphan(
             barrier.wait(timeout=5)
             try:
                 book_event_tickets(
-                    s, user_id=users[0].id, event_id=event.id, tickets=2, clock=clock
+                    s, user_id=user_id, event_id=event_id, tickets=2, clock=clock
                 )
                 return "booked"
             except EventNotFound:
@@ -402,7 +404,7 @@ def test_delete_vs_booking_race_leaves_no_orphan(
         with session_factory() as s:
             barrier.wait(timeout=5)
             try:
-                delete_existing_event(s, event.id)
+                delete_existing_event(s, event_id)
                 return "deleted"
             except EventHasBookings:
                 return "has_bookings"
@@ -420,9 +422,9 @@ def test_delete_vs_booking_race_leaves_no_orphan(
         }
         db_session.expire_all()
         booking_count = db_session.execute(
-            select(func.count(Booking.id)).where(Booking.event_id == event.id)
+            select(func.count(Booking.id)).where(Booking.event_id == event_id)
         ).scalar_one()
-        persisted_event = db_session.get(Event, event.id)
+        persisted_event = db_session.get(Event, event_id)
         if del_res == "deleted":
             assert persisted_event is None
             assert booking_count == 0
