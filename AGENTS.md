@@ -48,3 +48,4 @@ Never commit or push Git changes. The human developer owns all Git operations.
 
 If an instruction conflicts with the assessment or SRS, stop and
 report the conflict instead of silently choosing one.
+\ No newline at end of file
