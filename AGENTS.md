@@ -34,3 +34,17 @@ If sources conflict, the assessment wins. **Stop and tell the owner; never guess
 6. Assumptions, risks, questions
 7. Suggested commit message (type(scope): summary + body)
 8. Proposed next stage
+
+## Mandatory Execution Playbook
+
+Before performing any implementation, testing, or refactoring task,
+read `docs/ANTIGRAVITY_PLAYBOOK.md` completely.
+
+The Playbook is mandatory and takes precedence over an AI agent's
+default workflow.
+
+Every task must follow its RED, GREEN, or REFACTOR restrictions.
+Never commit or push Git changes. The human developer owns all Git operations.
+
+If an instruction conflicts with the assessment or SRS, stop and
+report the conflict instead of silently choosing one.

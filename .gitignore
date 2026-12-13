@@ -17,9 +17,17 @@ venv/
 # IDE
 .vscode/
 .idea/
+
+# Project references and reports
 .reference/
 reports/
+
+# Coverage
 .coverage
 htmlcov/
+
+# Frontend dependencies and build output
 node_modules/
 dist/
+
+*.tsbuildinfo
