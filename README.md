@@ -143,7 +143,12 @@ kata/
    ```
 
 3. **Configure environment variables**:
-   Create `backend\.env` with your local PostgreSQL and JWT settings (do not commit `.env`):
+   Copy both environment templates and set matching local PostgreSQL passwords (do not commit `.env` files):
+   ```powershell
+   Copy-Item .env.example .env
+   Copy-Item backend\.env.example backend\.env
+   ```
+   Update `POSTGRES_PASSWORD` in `.env` and the matching credentials in `backend\.env` (`DATABASE_URL` and `TEST_DATABASE_URL`), plus `JWT_SECRET`:
    ```env
    ENVIRONMENT=dev
    DATABASE_URL=postgresql+psycopg://<db_user>:<db_password>@localhost:5432/event_booking
@@ -154,7 +159,7 @@ kata/
    CORS_ALLOWED_ORIGINS=http://localhost:5173
    ```
 
-4. **Start PostgreSQL** (provide `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` via a root `.env` or environment variables matching your `DATABASE_URL`):
+4. **Start PostgreSQL**:
    ```powershell
    docker compose up -d
    ```
@@ -280,6 +285,7 @@ Screenshots of the live running application are stored in `docs/screenshots/`:
 
 ### AI Tools Used
 - **Claude:** Used during requirements analysis to draft and refine `docs/SRS.md` from the original assessment brief.
+- **Gemini:** Independent review of the SRS; suggestions were checked against the assessment before applying.
 - **ChatGPT:** Used for architectural planning, learning SQLAlchemy/PostgreSQL concurrency patterns, code review, and debugging guidance.
 - **Antigravity IDE:** Used during implementation to execute the Red–Green–Refactor TDD slices for backend endpoints, Alembic migrations, React frontend components, tests, and documentation.
 
@@ -287,7 +293,7 @@ Screenshots of the live running application are stored in `docs/screenshots/`:
 - Translated high-level assessment requirements into concrete API contracts, database constraints, and test case matrices (`docs/SRS.md`).
 - Generated initial test suites (RED) and minimal implementations (GREEN) step-by-step under strict TDD stage gates.
 - Diagnosed issues such as ConfigParser `%` escaping in `conftest.py`, duplicate shadowed functions in `events/repository.py`, and SQLAlchemy `ObjectDeletedError` lifecycle behavior in concurrency tests.
-- Applied `Co-authored-by` trailers to AI-assisted commits using `commit-ai.ps1`. *(Note: Three early commits—`9ba39d5`, `bfd166b`, and `a1cbd40`—were created without trailers in Git history; all subsequent AI-assisted commits include accurate trailers.)*
+- Applied `Co-authored-by` trailers to AI-assisted commits using `commit-ai.ps1`. *(Note: Only `a1cbd40` and `bfd166b` lack trailers in Git history; all other AI-assisted commits include accurate trailers.)*
 
 ### Reflection on Impact
 Using AI tools accelerated boilerplate creation, edge-case test coverage (especially PostgreSQL concurrency and accessibility focus-trap tests), and refactoring discipline. At the same time, reviewing every generated diff and running real PostgreSQL and browser/Vitest checks remained essential—several subtle bugs (such as test-selector collisions, reused `Response` bodies in fetch mocks, and expired ORM attribute access after `expire_all()`) were caught and fixed only through hands-on verification.
